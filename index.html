@@ -1,0 +1,1779 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Timão 7x0 — Draft dos Imortais</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    * { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+    body {
+      background-color: #09090b;
+      color: #f4f4f5;
+      overflow-x: hidden;
+    }
+    .pitch-bg {
+      background:
+        repeating-linear-gradient(
+          0deg,
+          rgba(255, 255, 255, 0.03) 0px,
+          rgba(255, 255, 255, 0.03) 36px,
+          rgba(0, 0, 0, 0.06) 36px,
+          rgba(0, 0, 0, 0.06) 72px
+        ),
+        radial-gradient(circle at 50% 50%, #15803d 0%, #14532d 70%, #052e16 100%);
+      box-shadow: inset 0 0 60px rgba(0, 0, 0, 0.55);
+    }
+    @keyframes diceSpin {
+      0% { transform: rotate(0deg) scale(1); }
+      25% { transform: rotate(90deg) scale(1.12); }
+      50% { transform: rotate(180deg) scale(0.95); }
+      75% { transform: rotate(270deg) scale(1.12); }
+      100% { transform: rotate(360deg) scale(1); }
+    }
+    .dice-rolling {
+      animation: diceSpin 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) infinite;
+    }
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(212, 175, 55, 0.45); }
+      50% { box-shadow: 0 0 0 8px rgba(212, 175, 55, 0); }
+    }
+    .slot-pulse {
+      animation: pulseGlow 1.6s infinite;
+    }
+    .alvinegro-stripe {
+      background: repeating-linear-gradient(
+        90deg,
+        #09090b 0px,
+        #09090b 14px,
+        #f4f4f5 14px,
+        #f4f4f5 28px
+      );
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #18181b; }
+    ::-webkit-scrollbar-thumb { background: #3f3f46; border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: #52525b; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+  <!-- Top Header -->
+  <header class="border-b border-zinc-800/90 bg-zinc-950/90 backdrop-blur sticky top-0 z-30">
+    <div class="h-1 alvinegro-stripe w-full opacity-90"></div>
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-lg bg-white text-zinc-950 flex items-center justify-center font-black text-sm tracking-tighter shadow-md border border-zinc-300">
+          7x0
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-black tracking-tight text-white leading-none flex items-center gap-2">
+            TIMÃO <span class="text-amber-400">7x0</span>
+          </h1>
+          <p class="text-[11px] text-zinc-400 hidden sm:block">Draft dos Imortais • Monte o Corinthians de todos os tempos</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <div id="campaignBadge" class="hidden items-center gap-1.5 px-2.5 py-1 rounded-full bg-zinc-900 border border-zinc-700 text-xs font-bold text-amber-400">
+          <i data-lucide="trophy" class="w-3.5 h-3.5"></i>
+          <span id="campaignBadgeText">0 / 7</span>
+        </div>
+        <button id="btnRules" type="button" class="px-2.5 py-1.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-xs font-semibold text-zinc-300 flex items-center gap-1.5 transition">
+          <i data-lucide="book-open" class="w-3.5 h-3.5"></i>
+          <span class="hidden sm:inline">Regras</span>
+        </button>
+        <button id="btnMute" type="button" title="Som" class="p-1.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-zinc-300 transition">
+          <i id="muteIcon" data-lucide="volume-2" class="w-4 h-4"></i>
+        </button>
+        <button id="btnNewGame" type="button" class="px-2.5 py-1.5 rounded-lg bg-white hover:bg-zinc-200 text-zinc-950 text-xs font-bold flex items-center gap-1.5 transition">
+          <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+          <span>Novo Jogo</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-6">
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 hidden max-w-xs bg-zinc-900 border border-amber-500/50 text-white px-4 py-3 rounded-xl shadow-2xl text-xs font-medium flex items-center gap-2.5">
+      <i data-lucide="info" class="w-4 h-4 text-amber-400 shrink-0"></i>
+      <span id="toastMsg"></span>
+    </div>
+
+    <!-- SCREEN 1: SETUP -->
+    <section id="screenSetup" class="max-w-3xl mx-auto">
+      <div class="bg-zinc-900/90 border border-zinc-800 rounded-2xl p-5 sm:p-8 shadow-2xl">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-zinc-800">
+          <div>
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-400 text-[11px] font-bold uppercase tracking-wider mb-2">
+              <i data-lucide="sparkles" class="w-3 h-3"></i> Estilo 7a0 • Especial Alvinegro
+            </span>
+            <h2 class="text-2xl sm:text-3xl font-black text-white tracking-tight">Escale o Timão dos Sonhos</h2>
+            <p class="text-sm text-zinc-400 mt-1">
+              Gire o dado para sortear elencos históricos do Corinthians (1954 a 2025), monte seus 11 titulares e vença 7 gigantes seguidos para cravar o <strong class="text-white">7x0</strong>.
+            </p>
+          </div>
+          <div class="shrink-0 w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-zinc-950 border border-zinc-800 flex items-center justify-center shadow-inner">
+            <svg viewBox="0 0 64 64" class="w-12 h-12" aria-hidden="true">
+              <path d="M32 4 L56 14 V32 C56 47 45 56 32 60 C19 56 8 47 8 32 V14 Z" fill="#18181b" stroke="#ffffff" stroke-width="3"/>
+              <path d="M32 8 L52 16 V32 C52 44 43 52 32 56 Z" fill="#ffffff" opacity="0.12"/>
+              <circle cx="32" cy="30" r="13" fill="none" stroke="#d4af37" stroke-width="2.5"/>
+              <text x="32" y="34" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="900">SCCP</text>
+            </svg>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 py-6">
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-zinc-400 mb-2.5">1. Esquema Tático</label>
+            <div id="formationOptions" class="grid grid-cols-2 gap-2.5"></div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-zinc-400 mb-2.5">2. Modo de Jogo</label>
+            <div id="modeOptions" class="grid grid-cols-1 gap-2.5">
+              <button type="button" data-mode="classic" class="mode-btn text-left p-3 rounded-xl border border-amber-500 bg-amber-500/10 transition">
+                <div class="flex items-center justify-between">
+                  <span class="font-bold text-sm text-white">Modo Clássico</span>
+                  <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-amber-500 text-zinc-950">RECOMENDADO</span>
+                </div>
+                <p class="text-xs text-zinc-400 mt-1">Mostra o Overall (OVR) e posição natural de cada ídolo no draft.</p>
+              </button>
+              <button type="button" data-mode="almanac" class="mode-btn text-left p-3 rounded-xl border border-zinc-800 bg-zinc-950/70 hover:border-zinc-700 transition">
+                <div class="flex items-center justify-between">
+                  <span class="font-bold text-sm text-white">Modo Almanaque</span>
+                  <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-zinc-800 text-zinc-300">RAIZ</span>
+                </div>
+                <p class="text-xs text-zinc-400 mt-1">OVRs ocultos! Confie na sua memória corinthiana; notas só aparecem no jogo.</p>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="pb-6">
+          <label class="block text-xs font-bold uppercase tracking-wider text-zinc-400 mb-2.5">3. Postura Tática Inicial</label>
+          <div id="postureOptions" class="grid grid-cols-3 gap-2.5">
+            <button type="button" data-posture="defensive" class="posture-btn p-3 rounded-xl border border-zinc-800 bg-zinc-950/70 hover:border-zinc-700 text-center transition">
+              <div class="font-bold text-xs sm:text-sm text-sky-400">Retranca</div>
+              <div class="text-[11px] text-zinc-400 mt-0.5">+Defesa / Contra-ataque</div>
+            </button>
+            <button type="button" data-posture="balanced" class="posture-btn p-3 rounded-xl border border-amber-500 bg-amber-500/10 text-center transition">
+              <div class="font-bold text-xs sm:text-sm text-amber-400">Equilibrado</div>
+              <div class="text-[11px] text-zinc-400 mt-0.5">Jogo controlado</div>
+            </button>
+            <button type="button" data-posture="offensive" class="posture-btn p-3 rounded-xl border border-zinc-800 bg-zinc-950/70 hover:border-zinc-700 text-center transition">
+              <div class="font-bold text-xs sm:text-sm text-rose-400">Pressão Total</div>
+              <div class="text-[11px] text-zinc-400 mt-0.5">+Ataque / Mais gols</div>
+            </button>
+          </div>
+        </div>
+
+        <div id="careerStatsBar" class="flex flex-wrap items-center justify-between gap-3 px-4 py-3 rounded-xl bg-zinc-950 border border-zinc-800/80 mb-6 text-xs text-zinc-400">
+          <span>Melhor Campanha: <strong id="statBest" class="text-white">0-0</strong></span>
+          <span>Títulos 7x0: <strong id="statTitles" class="text-amber-400">0</strong></span>
+          <span>Campanhas Jogadas: <strong id="statRuns" class="text-white">0</strong></span>
+        </div>
+
+        <button id="btnStartDraft" type="button" class="w-full py-3.5 px-6 rounded-xl bg-white hover:bg-zinc-200 text-zinc-950 font-black text-base tracking-tight shadow-lg flex items-center justify-center gap-2 transition cursor-pointer">
+          <i data-lucide="dices" class="w-5 h-5"></i>
+          <span>COMEÇAR DRAFT DO TIMÃO</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- SCREEN 2: DRAFT & CAMPAIGN -->
+    <section id="screenGame" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+      <div class="lg:col-span-7 flex flex-col gap-3">
+        <div class="bg-zinc-900/90 border border-zinc-800 rounded-xl px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <span id="pitchFormationBadge" class="px-2.5 py-1 rounded-md bg-white text-zinc-950 font-black text-xs">4-3-3</span>
+            <span id="pitchModeBadge" class="px-2 py-1 rounded-md bg-zinc-800 text-zinc-300 font-semibold text-xs">Clássico</span>
+            <span class="text-xs text-zinc-400">Escalados: <strong id="draftCount" class="text-white">0/11</strong></span>
+          </div>
+          <div class="flex items-center gap-4 text-xs">
+            <div class="flex items-center gap-1.5">
+              <span class="text-zinc-400">Entrosamento:</span>
+              <strong id="teamChem" class="text-emerald-400 font-extrabold">0</strong>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <span class="text-zinc-400">Força:</span>
+              <strong id="teamOvr" class="text-amber-400 font-extrabold">--</strong>
+            </div>
+          </div>
+        </div>
+
+        <div class="relative pitch-bg rounded-2xl border-2 border-emerald-900/80 p-3 sm:p-5 overflow-hidden select-none" style="min-height: 500px;">
+          <svg viewBox="0 0 400 560" preserveAspectRatio="none" class="absolute inset-0 w-full h-full pointer-events-none opacity-25">
+            <rect x="12" y="12" width="376" height="536" fill="none" stroke="#ffffff" stroke-width="2" />
+            <line x1="12" y1="280" x2="388" y2="280" stroke="#ffffff" stroke-width="2" />
+            <circle cx="200" cy="280" r="48" fill="none" stroke="#ffffff" stroke-width="2" />
+            <circle cx="200" cy="280" r="3" fill="#ffffff" />
+            <rect x="105" y="12" width="190" height="72" fill="none" stroke="#ffffff" stroke-width="2" />
+            <rect x="150" y="12" width="100" height="28" fill="none" stroke="#ffffff" stroke-width="2" />
+            <rect x="105" y="476" width="190" height="72" fill="none" stroke="#ffffff" stroke-width="2" />
+            <rect x="150" y="520" width="100" height="28" fill="none" stroke="#ffffff" stroke-width="2" />
+          </svg>
+          <div id="pitchSlots" class="relative z-10 w-full h-[480px] sm:h-[520px]"></div>
+        </div>
+
+        <div id="draftHint" class="text-xs text-zinc-400 flex items-center justify-between px-1">
+          <span>Clique em <strong>Rolar Dado</strong> para sortear uma era do Corinthians e escalar 1 jogador.</span>
+          <span id="selectedPlayerBanner" class="hidden text-amber-400 font-bold"></span>
+        </div>
+      </div>
+
+      <div class="lg:col-span-5 flex flex-col gap-4">
+        <!-- PANEL A: DRAFTING -->
+        <div id="panelDraft" class="bg-zinc-900/95 border border-zinc-800 rounded-2xl p-4 sm:p-5 shadow-xl flex flex-col gap-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <h3 class="text-sm font-black uppercase tracking-wider text-zinc-300">Roleta de Eras</h3>
+              <p class="text-xs text-zinc-500">13 esquadrões históricos do Timão</p>
+            </div>
+            <div class="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-zinc-950 border border-zinc-800 text-xs">
+              <i data-lucide="refresh-cw" class="w-3.5 h-3.5 text-amber-400"></i>
+              <span class="text-zinc-400">Ressorteios:</span>
+              <strong id="rerollsLeft" class="text-white">1</strong>
+            </div>
+          </div>
+
+          <div class="bg-zinc-950 border border-zinc-800 rounded-xl p-4 flex items-center gap-4">
+            <div id="diceBox" class="w-14 h-14 rounded-xl bg-white text-zinc-950 flex items-center justify-center shrink-0 shadow-lg border-2 border-zinc-300">
+              <i data-lucide="dices" class="w-7 h-7"></i>
+            </div>
+            <div class="min-w-0 flex-1">
+              <div id="eraYearTag" class="text-[11px] font-extrabold uppercase tracking-wider text-amber-400">Aguardando sorteio</div>
+              <div id="eraTitle" class="text-base font-black text-white truncate">Gire o dado para começar</div>
+              <div id="eraSubtitle" class="text-xs text-zinc-400 truncate">Escolha 1 jogador da era sorteada</div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <button id="btnRollDice" type="button" class="py-2.5 px-4 rounded-xl bg-white hover:bg-zinc-200 text-zinc-950 font-black text-xs sm:text-sm flex items-center justify-center gap-2 transition cursor-pointer">
+              <i data-lucide="dices" class="w-4 h-4"></i>
+              <span>Rolar Dado</span>
+            </button>
+            <button id="btnReroll" type="button" disabled class="py-2.5 px-4 rounded-xl bg-zinc-800 hover:bg-zinc-700 disabled:opacity-40 disabled:cursor-not-allowed text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition cursor-pointer">
+              <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+              <span>Ressortear (<span id="rerollBtnCount">1</span>)</span>
+            </button>
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-bold uppercase tracking-wider text-zinc-400">Elenco Disponível</span>
+              <span id="pickStatusText" class="text-[11px] text-zinc-500"></span>
+            </div>
+            <div id="eraPlayersList" class="grid grid-cols-1 gap-1.5 max-h-[340px] overflow-y-auto pr-1">
+              <div class="text-center py-10 text-xs text-zinc-500 border border-dashed border-zinc-800 rounded-xl">
+                Clique em <strong>Rolar Dado</strong> para revelar os ídolos disponíveis.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- PANEL B: CAMPAIGN & MATCH SIMULATOR -->
+        <div id="panelMatch" class="hidden bg-zinc-900/95 border border-zinc-800 rounded-2xl p-4 sm:p-5 shadow-xl flex flex-col gap-4">
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-bold uppercase tracking-wider text-zinc-400">Rumo ao 7x0</span>
+              <span id="roundLabel" class="text-xs font-extrabold text-amber-400">Jogo 1 de 7</span>
+            </div>
+            <div id="progressDots" class="grid grid-cols-7 gap-1.5"></div>
+          </div>
+
+          <div class="bg-zinc-950 border border-zinc-800 rounded-xl p-4">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-zinc-400 text-center mb-3" id="matchCompetition">
+              Fase de Grupos • Paulistão Histórico
+            </div>
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex-1 text-center">
+                <div class="w-11 h-11 mx-auto rounded-full bg-white text-zinc-950 font-black text-xs flex items-center justify-center border-2 border-zinc-300 shadow">
+                  SCCP
+                </div>
+                <div class="text-xs font-black text-white mt-1.5">Timão Imortal</div>
+                <div class="text-[11px] text-amber-400 font-bold">OVR <span id="matchHomeOvr">85</span></div>
+              </div>
+
+              <div class="px-3 text-center">
+                <div class="text-2xl sm:text-3xl font-black tracking-tight text-white tabular-nums">
+                  <span id="scoreHome">0</span> <span class="text-zinc-600">x</span> <span id="scoreAway">0</span>
+                </div>
+                <div id="matchClock" class="text-xs font-bold text-emerald-400 mt-0.5">Pré-Jogo</div>
+                <div id="penaltyScore" class="hidden text-[11px] font-bold text-amber-400 mt-0.5"></div>
+              </div>
+
+              <div class="flex-1 text-center">
+                <div id="rivalCrest" class="w-11 h-11 mx-auto rounded-full font-black text-xs flex items-center justify-center border-2 shadow">
+                  RIV
+                </div>
+                <div id="rivalName" class="text-xs font-black text-white mt-1.5 truncate">Rival</div>
+                <div class="text-[11px] text-zinc-400 font-bold">OVR <span id="matchAwayOvr">83</span></div>
+              </div>
+            </div>
+
+            <div id="rivalStars" class="mt-3 pt-2.5 border-t border-zinc-800/80 text-[11px] text-zinc-400 text-center">
+              Destaques: <span id="rivalStarsText" class="text-zinc-200 font-medium"></span>
+            </div>
+            <div id="matchScorersLine" class="hidden mt-2 pt-2 border-t border-zinc-800/60 text-[11px] text-zinc-300 text-center leading-relaxed"></div>
+          </div>
+
+          <div class="flex items-center justify-between gap-2 bg-zinc-950/70 border border-zinc-800 rounded-xl p-2">
+            <span class="text-[11px] font-bold text-zinc-400 pl-2">Tática:</span>
+            <div class="flex gap-1.5">
+              <button type="button" data-live-posture="defensive" class="live-posture-btn px-2.5 py-1 rounded-lg text-[11px] font-bold border border-zinc-800 text-zinc-400 transition">Retranca</button>
+              <button type="button" data-live-posture="balanced" class="live-posture-btn px-2.5 py-1 rounded-lg text-[11px] font-bold border border-amber-500 bg-amber-500/15 text-amber-400 transition">Equilibrado</button>
+              <button type="button" data-live-posture="offensive" class="live-posture-btn px-2.5 py-1 rounded-lg text-[11px] font-bold border border-zinc-800 text-zinc-400 transition">Pressão</button>
+            </div>
+          </div>
+
+          <div id="matchControls" class="flex gap-2">
+            <button id="btnPlayMatch" type="button" class="flex-1 py-3 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-black text-sm flex items-center justify-center gap-2 transition cursor-pointer">
+              <i data-lucide="play" class="w-4 h-4"></i>
+              <span>SIMULAR PARTIDA</span>
+            </button>
+            <button id="btnFastSim" type="button" title="Simulação Rápida" class="px-3.5 py-3 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-white font-bold text-xs flex items-center gap-1.5 transition cursor-pointer">
+              <i data-lucide="zap" class="w-4 h-4 text-amber-400"></i>
+              <span>Rápido</span>
+            </button>
+          </div>
+
+          <div id="matchStatsBox" class="grid grid-cols-3 gap-2 text-center bg-zinc-950 border border-zinc-800 rounded-xl p-2.5 text-[11px]">
+            <div>
+              <div class="text-zinc-500">Posse</div>
+              <div class="font-bold text-white"><span id="statPossHome">50%</span> - <span id="statPossAway">50%</span></div>
+            </div>
+            <div>
+              <div class="text-zinc-500">Chutes</div>
+              <div class="font-bold text-white"><span id="statShotsHome">0</span> - <span id="statShotsAway">0</span></div>
+            </div>
+            <div>
+              <div class="text-zinc-500">Defesas</div>
+              <div class="font-bold text-white"><span id="statSavesHome">0</span> - <span id="statSavesAway">0</span></div>
+            </div>
+          </div>
+
+          <div>
+            <div class="text-xs font-bold uppercase tracking-wider text-zinc-400 mb-1.5">Minuto a Minuto</div>
+            <div id="commentaryFeed" class="bg-zinc-950 border border-zinc-800 rounded-xl p-3 h-52 overflow-y-auto flex flex-col gap-2 text-xs">
+              <div class="text-zinc-500 italic">Tudo pronto na Neo Química Arena! Ajuste sua postura e dê o apito inicial.</div>
+            </div>
+          </div>
+
+          <button id="btnNextMatch" type="button" class="hidden w-full py-3 px-4 rounded-xl bg-white hover:bg-zinc-200 text-zinc-950 font-black text-sm flex items-center justify-center gap-2 transition cursor-pointer">
+            <span>PRÓXIMO DESAFIO</span>
+            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+          </button>
+        </div>
+
+        <!-- PANEL C: CAMPAIGN SUMMARY -->
+        <div id="panelSummary" class="hidden bg-zinc-900/95 border border-zinc-800 rounded-2xl p-5 shadow-2xl flex flex-col gap-4 text-center">
+          <div id="summaryIconBox" class="w-16 h-16 mx-auto rounded-2xl flex items-center justify-center">
+            <i data-lucide="trophy" class="w-8 h-8"></i>
+          </div>
+          <div>
+            <div id="summaryTag" class="text-xs font-extrabold uppercase tracking-wider"></div>
+            <h3 id="summaryTitle" class="text-2xl font-black text-white mt-1"></h3>
+            <p id="summaryDesc" class="text-xs text-zinc-400 mt-1.5"></p>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2 bg-zinc-950 border border-zinc-800 rounded-xl p-3 text-xs">
+            <div>
+              <div class="text-zinc-500">Campanha</div>
+              <div id="sumRecord" class="text-base font-black text-white">0-0</div>
+            </div>
+            <div>
+              <div class="text-zinc-500">Gols Pró</div>
+              <div id="sumGF" class="text-base font-black text-emerald-400">0</div>
+            </div>
+            <div>
+              <div class="text-zinc-500">Gols Contra</div>
+              <div id="sumGA" class="text-base font-black text-rose-400">0</div>
+            </div>
+          </div>
+
+          <div id="sumTopScorer" class="text-xs text-zinc-300 bg-zinc-950/70 border border-zinc-800 rounded-xl px-3 py-2"></div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <button id="btnCopyShare" type="button" class="py-2.5 px-4 rounded-xl bg-amber-500 hover:bg-amber-400 text-zinc-950 font-black text-xs flex items-center justify-center gap-1.5 transition cursor-pointer">
+              <i data-lucide="share-2" class="w-4 h-4"></i>
+              <span>Copiar Resumo</span>
+            </button>
+            <button id="btnPlayAgain" type="button" class="py-2.5 px-4 rounded-xl bg-white hover:bg-zinc-200 text-zinc-950 font-black text-xs flex items-center justify-center gap-1.5 transition cursor-pointer">
+              <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+              <span>Jogar Novamente</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Rules Modal -->
+  <div id="rulesModal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-zinc-900 border border-zinc-700 rounded-2xl max-w-lg w-full p-5 sm:p-6 shadow-2xl">
+      <div class="flex items-center justify-between pb-3 border-b border-zinc-800">
+        <h3 class="text-lg font-black text-white flex items-center gap-2">
+          <i data-lucide="book-open" class="w-5 h-5 text-amber-400"></i>
+          Como Jogar Timão 7x0
+        </h3>
+        <button id="btnCloseRules" type="button" class="p-1 rounded-lg text-zinc-400 hover:text-white hover:bg-zinc-800">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div class="py-4 space-y-3 text-xs sm:text-sm text-zinc-300 leading-relaxed">
+        <p><strong class="text-white">1. Monte seu esquema:</strong> Escolha entre 4-3-3, 4-4-2, 3-5-2 ou 4-2-3-1 e decida entre o <em>Modo Clássico</em> (OVRs visíveis) ou <em>Almanaque</em> (OVRs ocultos no draft).</p>
+        <p><strong class="text-white">2. Rolar o Dado:</strong> A cada rodada, você sorteia uma das <strong>13 eras históricas</strong> do Corinthians (de 1954 a 2025) e escolhe <strong>1 ídolo</strong> para preencher uma vaga no campo. Você tem apenas <strong>1 ressorteio</strong> por campanha.</p>
+        <p><strong class="text-white">3. Posição e Entrosamento:</strong> Escalar jogadores na posição natural garante 100% da força. Improvisos reduzem o OVR (verde = ideal, amarelo = compatível, vermelho = improvisado). Atletas da mesma era geram bônus de entrosamento!</p>
+        <p><strong class="text-white">4. A Jornada 7x0:</strong> Com os 11 definidos, enfrente 7 esquadrões rivais históricos em sequência. Empates vão para os pênaltis. Vença os 7 jogos para conquistar o título invicto!</p>
+      </div>
+      <button id="btnGotIt" type="button" class="w-full py-2.5 rounded-xl bg-white hover:bg-zinc-200 text-zinc-950 font-black text-sm transition cursor-pointer">
+        Vai, Corinthians!
+      </button>
+    </div>
+  </div>
+
+  <script>
+    const FORMATIONS = {
+      '4-3-3': [
+        { id: 0, label: 'GOL', accept: ['GOL'], x: 50, y: 90 },
+        { id: 1, label: 'LD',  accept: ['LD'],  x: 84, y: 72 },
+        { id: 2, label: 'ZAG', accept: ['ZAG'], x: 63, y: 74 },
+        { id: 3, label: 'ZAG', accept: ['ZAG'], x: 37, y: 74 },
+        { id: 4, label: 'LE',  accept: ['LE'],  x: 16, y: 72 },
+        { id: 5, label: 'VOL', accept: ['VOL'], x: 50, y: 55 },
+        { id: 6, label: 'MEI', accept: ['MEI'], x: 72, y: 44 },
+        { id: 7, label: 'MEI', accept: ['MEI'], x: 28, y: 44 },
+        { id: 8, label: 'ATA', accept: ['ATA'], x: 80, y: 20 },
+        { id: 9, label: 'ATA', accept: ['ATA'], x: 50, y: 14 },
+        { id: 10, label: 'ATA', accept: ['ATA'], x: 20, y: 20 }
+      ],
+      '4-4-2': [
+        { id: 0, label: 'GOL', accept: ['GOL'], x: 50, y: 90 },
+        { id: 1, label: 'LD',  accept: ['LD'],  x: 84, y: 72 },
+        { id: 2, label: 'ZAG', accept: ['ZAG'], x: 63, y: 74 },
+        { id: 3, label: 'ZAG', accept: ['ZAG'], x: 37, y: 74 },
+        { id: 4, label: 'LE',  accept: ['LE'],  x: 16, y: 72 },
+        { id: 5, label: 'VOL', accept: ['VOL'], x: 64, y: 52 },
+        { id: 6, label: 'VOL', accept: ['VOL'], x: 36, y: 52 },
+        { id: 7, label: 'MEI', accept: ['MEI'], x: 80, y: 40 },
+        { id: 8, label: 'MEI', accept: ['MEI'], x: 20, y: 40 },
+        { id: 9, label: 'ATA', accept: ['ATA'], x: 64, y: 18 },
+        { id: 10, label: 'ATA', accept: ['ATA'], x: 36, y: 18 }
+      ],
+      '3-5-2': [
+        { id: 0, label: 'GOL', accept: ['GOL'], x: 50, y: 90 },
+        { id: 1, label: 'ZAG', accept: ['ZAG'], x: 74, y: 73 },
+        { id: 2, label: 'ZAG', accept: ['ZAG'], x: 50, y: 75 },
+        { id: 3, label: 'ZAG', accept: ['ZAG'], x: 26, y: 73 },
+        { id: 4, label: 'LD',  accept: ['LD'],  x: 85, y: 48 },
+        { id: 5, label: 'VOL', accept: ['VOL'], x: 62, y: 54 },
+        { id: 6, label: 'VOL', accept: ['VOL'], x: 38, y: 54 },
+        { id: 7, label: 'LE',  accept: ['LE'],  x: 15, y: 48 },
+        { id: 8, label: 'MEI', accept: ['MEI'], x: 50, y: 36 },
+        { id: 9, label: 'ATA', accept: ['ATA'], x: 64, y: 17 },
+        { id: 10, label: 'ATA', accept: ['ATA'], x: 36, y: 17 }
+      ],
+      '4-2-3-1': [
+        { id: 0, label: 'GOL', accept: ['GOL'], x: 50, y: 90 },
+        { id: 1, label: 'LD',  accept: ['LD'],  x: 84, y: 72 },
+        { id: 2, label: 'ZAG', accept: ['ZAG'], x: 63, y: 74 },
+        { id: 3, label: 'ZAG', accept: ['ZAG'], x: 37, y: 74 },
+        { id: 4, label: 'LE',  accept: ['LE'],  x: 16, y: 72 },
+        { id: 5, label: 'VOL', accept: ['VOL'], x: 64, y: 55 },
+        { id: 6, label: 'VOL', accept: ['VOL'], x: 36, y: 55 },
+        { id: 7, label: 'MEI', accept: ['MEI'], x: 78, y: 36 },
+        { id: 8, label: 'MEI', accept: ['MEI'], x: 50, y: 38 },
+        { id: 9, label: 'MEI', accept: ['MEI'], x: 22, y: 36 },
+        { id: 10, label: 'ATA', accept: ['ATA'], x: 50, y: 15 }
+      ]
+    };
+
+    const CORINTHIANS_ERAS = [
+      {
+        id: '1954',
+        year: '1951–1954',
+        name: 'Esquadrão do IV Centenário',
+        desc: 'Ataque dos 100 Gols e Título Paulista de 1954',
+        players: [
+          { baseId: 'gilmar', name: 'Gilmar', pos: 'GOL', ovr: 91 },
+          { baseId: 'idario', name: 'Idário', pos: 'LD', ovr: 86 },
+          { baseId: 'homero', name: 'Homero', pos: 'ZAG', ovr: 85 },
+          { baseId: 'alan', name: 'Alan', pos: 'ZAG', ovr: 83 },
+          { baseId: 'olavo', name: 'Olavo', pos: 'LE', ovr: 84 },
+          { baseId: 'belangero', name: 'R. Belangero', pos: 'VOL', ovr: 87 },
+          { baseId: 'luizinho', name: 'Luizinho', pos: 'MEI', ovr: 92 },
+          { baseId: 'claudio', name: 'Cláudio', pos: 'MEI', ovr: 92 },
+          { baseId: 'baltazar', name: 'Baltazar', pos: 'ATA', ovr: 91 },
+          { baseId: 'carbone', name: 'Carbone', pos: 'ATA', ovr: 86 },
+          { baseId: 'simao', name: 'Simão', pos: 'ATA', ovr: 85 }
+        ]
+      },
+      {
+        id: '1977',
+        year: '1977',
+        name: 'Fim do Jejum de 22 Anos',
+        desc: 'Campeão Paulista Histórico no Morumbi',
+        players: [
+          { baseId: 'tobias', name: 'Tobias', pos: 'GOL', ovr: 85 },
+          { baseId: 'zemaria', name: 'Zé Maria', pos: 'LD', ovr: 89 },
+          { baseId: 'moises', name: 'Moisés', pos: 'ZAG', ovr: 86 },
+          { baseId: 'ademir', name: 'Ademir', pos: 'ZAG', ovr: 83 },
+          { baseId: 'wladimir', name: 'Wladimir', pos: 'LE', ovr: 90 },
+          { baseId: 'russo', name: 'Ruço', pos: 'VOL', ovr: 85 },
+          { baseId: 'basilio', name: 'Basílio', pos: 'MEI', ovr: 88 },
+          { baseId: 'palhinha', name: 'Palhinha', pos: 'MEI', ovr: 87 },
+          { baseId: 'vaguinho', name: 'Vaguinho', pos: 'ATA', ovr: 85 },
+          { baseId: 'geraldao', name: 'Geraldão', pos: 'ATA', ovr: 86 },
+          { baseId: 'romeu', name: 'Romeu', pos: 'ATA', ovr: 85 }
+        ]
+      },
+      {
+        id: '1982',
+        year: '1982–1983',
+        name: 'Democracia Corinthiana',
+        desc: 'Bicampeão Paulista dentro e fora de campo',
+        players: [
+          { baseId: 'leao', name: 'Leão', pos: 'GOL', ovr: 89 },
+          { baseId: 'zemaria', name: 'Zé Maria', pos: 'LD', ovr: 87 },
+          { baseId: 'mauro', name: 'Mauro', pos: 'ZAG', ovr: 84 },
+          { baseId: 'juninho_f', name: 'Juninho', pos: 'ZAG', ovr: 85 },
+          { baseId: 'wladimir', name: 'Wladimir', pos: 'LE', ovr: 91 },
+          { baseId: 'birobiro', name: 'Biro-Biro', pos: 'VOL', ovr: 87 },
+          { baseId: 'paulinho_82', name: 'Paulinho', pos: 'VOL', ovr: 84 },
+          { baseId: 'socrates', name: 'Sócrates', pos: 'MEI', ovr: 95 },
+          { baseId: 'zenon', name: 'Zenon', pos: 'MEI', ovr: 89 },
+          { baseId: 'ataliba', name: 'Ataliba', pos: 'ATA', ovr: 83 },
+          { baseId: 'casagrande', name: 'Casagrande', pos: 'ATA', ovr: 90 }
+        ]
+      },
+      {
+        id: '1990',
+        year: '1990',
+        name: 'Primeiro Brasileirão',
+        desc: 'A Raça Alvinegra conquista o Brasil',
+        players: [
+          { baseId: 'ronaldo_g', name: 'Ronaldo G.', pos: 'GOL', ovr: 89 },
+          { baseId: 'giba', name: 'Giba', pos: 'LD', ovr: 84 },
+          { baseId: 'marcelo_d', name: 'Marcelo Djian', pos: 'ZAG', ovr: 85 },
+          { baseId: 'guinei', name: 'Guinei', pos: 'ZAG', ovr: 83 },
+          { baseId: 'jacenir', name: 'Jacenir', pos: 'LE', ovr: 83 },
+          { baseId: 'marcio_b', name: 'Márcio B.', pos: 'VOL', ovr: 85 },
+          { baseId: 'wilson_m', name: 'Wilson Mano', pos: 'VOL', ovr: 86 },
+          { baseId: 'neto', name: 'Neto', pos: 'MEI', ovr: 92 },
+          { baseId: 'tupazinho', name: 'Tupãzinho', pos: 'MEI', ovr: 86 },
+          { baseId: 'fabinho', name: 'Fabinho', pos: 'ATA', ovr: 83 },
+          { baseId: 'mauro_90', name: 'Mauro', pos: 'ATA', ovr: 82 }
+        ]
+      },
+      {
+        id: '1995',
+        year: '1995',
+        name: 'Campeão Copa do Brasil',
+        desc: 'Invicto no Olímpico com o Pé de Anjo',
+        players: [
+          { baseId: 'ronaldo_g', name: 'Ronaldo G.', pos: 'GOL', ovr: 89 },
+          { baseId: 'andre_s95', name: 'André Santos', pos: 'LD', ovr: 82 },
+          { baseId: 'celio_s', name: 'Célio Silva', pos: 'ZAG', ovr: 87 },
+          { baseId: 'henrique', name: 'Henrique', pos: 'ZAG', ovr: 85 },
+          { baseId: 'silvinho', name: 'Sylvinho', pos: 'LE', ovr: 86 },
+          { baseId: 'ze_elias', name: 'Zé Elias', pos: 'VOL', ovr: 86 },
+          { baseId: 'bernardo', name: 'Bernardo', pos: 'VOL', ovr: 84 },
+          { baseId: 'souza', name: 'Souza', pos: 'MEI', ovr: 85 },
+          { baseId: 'marcelinho', name: 'Marcelinho C.', pos: 'MEI', ovr: 93 },
+          { baseId: 'viola', name: 'Viola', pos: 'ATA', ovr: 89 },
+          { baseId: 'marques', name: 'Marques', pos: 'ATA', ovr: 85 }
+        ]
+      },
+      {
+        id: '1999',
+        year: '1998–1999',
+        name: 'Bicampeão Brasileiro',
+        desc: 'Esquadrão mágico do meio-campo histórico',
+        players: [
+          { baseId: 'dida', name: 'Dida', pos: 'GOL', ovr: 91 },
+          { baseId: 'indio', name: 'Índio', pos: 'LD', ovr: 84 },
+          { baseId: 'gamarra', name: 'Gamarra', pos: 'ZAG', ovr: 92 },
+          { baseId: 'marcio_c', name: 'Márcio Costa', pos: 'ZAG', ovr: 83 },
+          { baseId: 'kleber', name: 'Kléber', pos: 'LE', ovr: 86 },
+          { baseId: 'vampeta', name: 'Vampeta', pos: 'VOL', ovr: 89 },
+          { baseId: 'rincon', name: 'Freddy Rincón', pos: 'VOL', ovr: 91 },
+          { baseId: 'ricardinho', name: 'Ricardinho', pos: 'MEI', ovr: 90 },
+          { baseId: 'marcelinho', name: 'Marcelinho C.', pos: 'MEI', ovr: 94 },
+          { baseId: 'edilson', name: 'Edílson', pos: 'ATA', ovr: 91 },
+          { baseId: 'luizao', name: 'Luizão', pos: 'ATA', ovr: 90 }
+        ]
+      },
+      {
+        id: '2000',
+        year: '2000',
+        name: 'Campeão Mundial FIFA',
+        desc: 'O primeiro campeão mundial no Maracanã',
+        players: [
+          { baseId: 'dida', name: 'Dida', pos: 'GOL', ovr: 92 },
+          { baseId: 'indio', name: 'Índio', pos: 'LD', ovr: 84 },
+          { baseId: 'fabio_l', name: 'Fábio Luciano', pos: 'ZAG', ovr: 87 },
+          { baseId: 'adilson', name: 'Adílson', pos: 'ZAG', ovr: 84 },
+          { baseId: 'kleber', name: 'Kléber', pos: 'LE', ovr: 87 },
+          { baseId: 'vampeta', name: 'Vampeta', pos: 'VOL', ovr: 89 },
+          { baseId: 'rincon', name: 'Freddy Rincón', pos: 'VOL', ovr: 91 },
+          { baseId: 'ricardinho', name: 'Ricardinho', pos: 'MEI', ovr: 90 },
+          { baseId: 'marcelinho', name: 'Marcelinho C.', pos: 'MEI', ovr: 93 },
+          { baseId: 'edilson', name: 'Edílson', pos: 'ATA', ovr: 92 },
+          { baseId: 'luizao', name: 'Luizão', pos: 'ATA', ovr: 90 }
+        ]
+      },
+      {
+        id: '2005',
+        year: '2005',
+        name: 'Tetra Brasileiro',
+        desc: 'A era dos Galácticos e o brilho de Tévez',
+        players: [
+          { baseId: 'fabio_costa', name: 'Fábio Costa', pos: 'GOL', ovr: 86 },
+          { baseId: 'coelho', name: 'Coelho', pos: 'LD', ovr: 83 },
+          { baseId: 'anderson', name: 'Anderson', pos: 'ZAG', ovr: 85 },
+          { baseId: 'seba', name: 'Sebá Domínguez', pos: 'ZAG', ovr: 84 },
+          { baseId: 'gustavo_n', name: 'Gustavo Nery', pos: 'LE', ovr: 85 },
+          { baseId: 'mascherano', name: 'Mascherano', pos: 'VOL', ovr: 89 },
+          { baseId: 'marcelo_m', name: 'Marcelo Mattos', pos: 'VOL', ovr: 84 },
+          { baseId: 'rosinei', name: 'Rosinei', pos: 'MEI', ovr: 84 },
+          { baseId: 'carlos_a', name: 'Carlos Alberto', pos: 'MEI', ovr: 87 },
+          { baseId: 'tevez', name: 'Carlitos Tévez', pos: 'ATA', ovr: 93 },
+          { baseId: 'nilmar', name: 'Nilmar', pos: 'ATA', ovr: 89 }
+        ]
+      },
+      {
+        id: '2009',
+        year: '2009',
+        name: 'Ano do Fenômeno',
+        desc: 'Paulistão Invicto e Copa do Brasil com Ronaldo',
+        players: [
+          { baseId: 'felipe_g', name: 'Felipe', pos: 'GOL', ovr: 86 },
+          { baseId: 'alessandro', name: 'Alessandro', pos: 'LD', ovr: 85 },
+          { baseId: 'chicao', name: 'Chicão', pos: 'ZAG', ovr: 88 },
+          { baseId: 'william', name: 'William', pos: 'ZAG', ovr: 85 },
+          { baseId: 'andre_s', name: 'André Santos', pos: 'LE', ovr: 87 },
+          { baseId: 'cristian', name: 'Cristian', pos: 'VOL', ovr: 86 },
+          { baseId: 'elias', name: 'Elias', pos: 'VOL', ovr: 88 },
+          { baseId: 'douglas', name: 'Douglas', pos: 'MEI', ovr: 87 },
+          { baseId: 'jorge_h', name: 'Jorge Henrique', pos: 'ATA', ovr: 85 },
+          { baseId: 'dentinho', name: 'Dentinho', pos: 'ATA', ovr: 84 },
+          { baseId: 'ronaldo_f', name: 'Ronaldo Fenômeno', pos: 'ATA', ovr: 94 }
+        ]
+      },
+      {
+        id: '2012',
+        year: '2012',
+        name: 'Libertadores & Bi-Mundial',
+        desc: 'A conquista invicta da América e do Mundo',
+        players: [
+          { baseId: 'cassio', name: 'Cássio', pos: 'GOL', ovr: 94 },
+          { baseId: 'alessandro', name: 'Alessandro', pos: 'LD', ovr: 86 },
+          { baseId: 'chicao', name: 'Chicão', pos: 'ZAG', ovr: 87 },
+          { baseId: 'castan', name: 'Leandro Castán', pos: 'ZAG', ovr: 88 },
+          { baseId: 'fabio_s', name: 'Fábio Santos', pos: 'LE', ovr: 86 },
+          { baseId: 'ralf', name: 'Ralf', pos: 'VOL', ovr: 90 },
+          { baseId: 'paulinho_12', name: 'Paulinho', pos: 'VOL', ovr: 91 },
+          { baseId: 'danilo', name: 'Danilo', pos: 'MEI', ovr: 89 },
+          { baseId: 'alex', name: 'Alex', pos: 'MEI', ovr: 87 },
+          { baseId: 'sheik', name: 'Emerson Sheik', pos: 'ATA', ovr: 90 },
+          { baseId: 'guerrero', name: 'Paolo Guerrero', pos: 'ATA', ovr: 90 }
+        ]
+      },
+      {
+        id: '2015',
+        year: '2015',
+        name: 'Hexa de Tite',
+        desc: 'Futebol envolvente e recorde nos pontos corridos',
+        players: [
+          { baseId: 'cassio', name: 'Cássio', pos: 'GOL', ovr: 91 },
+          { baseId: 'fagner', name: 'Fagner', pos: 'LD', ovr: 88 },
+          { baseId: 'gil', name: 'Gil', pos: 'ZAG', ovr: 89 },
+          { baseId: 'felipe_z', name: 'Felipe', pos: 'ZAG', ovr: 87 },
+          { baseId: 'uendel', name: 'Uendel', pos: 'LE', ovr: 84 },
+          { baseId: 'ralf', name: 'Ralf', pos: 'VOL', ovr: 88 },
+          { baseId: 'elias', name: 'Elias', pos: 'VOL', ovr: 89 },
+          { baseId: 'renato_a', name: 'Renato Augusto', pos: 'MEI', ovr: 92 },
+          { baseId: 'jadson', name: 'Jadson', pos: 'MEI', ovr: 90 },
+          { baseId: 'malcom', name: 'Malcom', pos: 'ATA', ovr: 85 },
+          { baseId: 'vagner_love', name: 'Vagner Love', pos: 'ATA', ovr: 87 }
+        ]
+      },
+      {
+        id: '2017',
+        year: '2017',
+        name: 'Hepta & 4ª Força',
+        desc: 'O time sólido que calou os críticos',
+        players: [
+          { baseId: 'cassio', name: 'Cássio', pos: 'GOL', ovr: 91 },
+          { baseId: 'fagner', name: 'Fagner', pos: 'LD', ovr: 88 },
+          { baseId: 'balbuena', name: 'Balbuena', pos: 'ZAG', ovr: 88 },
+          { baseId: 'pablo', name: 'Pablo', pos: 'ZAG', ovr: 86 },
+          { baseId: 'arana', name: 'Guilherme Arana', pos: 'LE', ovr: 87 },
+          { baseId: 'gabriel', name: 'Gabriel', pos: 'VOL', ovr: 85 },
+          { baseId: 'maycon', name: 'Maycon', pos: 'VOL', ovr: 85 },
+          { baseId: 'rodriguinho', name: 'Rodriguinho', pos: 'MEI', ovr: 88 },
+          { baseId: 'jadson', name: 'Jadson', pos: 'MEI', ovr: 87 },
+          { baseId: 'romero', name: 'Ángel Romero', pos: 'ATA', ovr: 85 },
+          { baseId: 'jo', name: 'Jô', pos: 'ATA', ovr: 89 }
+        ]
+      },
+      {
+        id: '2024',
+        year: '2024–2025',
+        name: 'A Virada Alvinegra',
+        desc: 'Arrancada histórica com Garro, Memphis e Yuri',
+        players: [
+          { baseId: 'hugo_souza', name: 'Hugo Souza', pos: 'GOL', ovr: 87 },
+          { baseId: 'matheuzinho', name: 'Matheuzinho', pos: 'LD', ovr: 83 },
+          { baseId: 'ramalho', name: 'André Ramalho', pos: 'ZAG', ovr: 84 },
+          { baseId: 'gustavo_h', name: 'Gustavo Henrique', pos: 'ZAG', ovr: 83 },
+          { baseId: 'bidu', name: 'Matheus Bidu', pos: 'LE', ovr: 83 },
+          { baseId: 'raniele', name: 'Raniele', pos: 'VOL', ovr: 84 },
+          { baseId: 'carrillo', name: 'André Carrillo', pos: 'VOL', ovr: 85 },
+          { baseId: 'bidon', name: 'Breno Bidon', pos: 'MEI', ovr: 84 },
+          { baseId: 'garro', name: 'Rodrigo Garro', pos: 'MEI', ovr: 89 },
+          { baseId: 'memphis', name: 'Memphis Depay', pos: 'ATA', ovr: 89 },
+          { baseId: 'yuri_a', name: 'Yuri Alberto', pos: 'ATA', ovr: 88 }
+        ]
+      }
+    ];
+
+    const RIVAL_POOL = [
+      {
+        id: 'ponte77',
+        name: 'Ponte Preta 1977',
+        short: 'PON',
+        ovr: 82,
+        bg: '#ffffff',
+        fg: '#09090b',
+        border: '#27272a',
+        stars: ['Dicá', 'Oscar', 'Polozzi', 'Rui Rei'],
+        scorers: ['Dicá', 'Rui Rei', 'Lúcio', 'Tuta']
+      },
+      {
+        id: 'santos11',
+        name: 'Santos 2011',
+        short: 'SAN',
+        ovr: 83,
+        bg: '#ffffff',
+        fg: '#09090b',
+        border: '#a1a1aa',
+        stars: ['Neymar', 'Ganso', 'Elano', 'Danilo'],
+        scorers: ['Neymar', 'Borges', 'Ganso', 'Elano']
+      },
+      {
+        id: 'gremio95',
+        name: 'Grêmio 1995',
+        short: 'GRE',
+        ovr: 85,
+        bg: '#0284c7',
+        fg: '#ffffff',
+        border: '#09090b',
+        stars: ['Paulo Nunes', 'Jardel', 'Arce', 'Danrlei'],
+        scorers: ['Jardel', 'Paulo Nunes', 'Arce', 'Carlos Miguel']
+      },
+      {
+        id: 'spfc05',
+        name: 'São Paulo 2005',
+        short: 'SPFC',
+        ovr: 85,
+        bg: '#dc2626',
+        fg: '#ffffff',
+        border: '#18181b',
+        stars: ['Rogério Ceni', 'Lugano', 'Mineiro', 'Amoroso'],
+        scorers: ['Amoroso', 'Grafite', 'Danilo', 'Rogério Ceni']
+      },
+      {
+        id: 'galo21',
+        name: 'Atlético-MG 2021',
+        short: 'CAM',
+        ovr: 86,
+        bg: '#18181b',
+        fg: '#ffffff',
+        border: '#a1a1aa',
+        stars: ['Hulk', 'Nacho Fernández', 'Arana', 'Junior Alonso'],
+        scorers: ['Hulk', 'Nacho Fernández', 'Keno', 'Zaracho']
+      },
+      {
+        id: 'pal93',
+        name: 'Palmeiras 1993–94',
+        short: 'PAL',
+        ovr: 86,
+        bg: '#15803d',
+        fg: '#ffffff',
+        border: '#dcfce7',
+        stars: ['Evair', 'Edmundo', 'Rivaldo', 'Zinho'],
+        scorers: ['Evair', 'Edmundo', 'Rivaldo', 'Zinho']
+      },
+      {
+        id: 'vasco98',
+        name: 'Vasco 1998–2000',
+        short: 'VAS',
+        ovr: 87,
+        bg: '#09090b',
+        fg: '#ffffff',
+        border: '#e4e4e7',
+        stars: ['Romário', 'Edmundo', 'Juninho P.', 'Felipe'],
+        scorers: ['Romário', 'Edmundo', 'Juninho Pernambucano', 'Viola']
+      },
+      {
+        id: 'spfc92',
+        name: 'São Paulo 1992–93',
+        short: 'SPFC',
+        ovr: 88,
+        bg: '#dc2626',
+        fg: '#ffffff',
+        border: '#ffffff',
+        stars: ['Raí', 'Müller', 'Cafu', 'Zetti'],
+        scorers: ['Raí', 'Müller', 'Palhinha', 'Cafu']
+      },
+      {
+        id: 'fla81',
+        name: 'Flamengo 1981',
+        short: 'FLA',
+        ovr: 88,
+        bg: '#b91c1c',
+        fg: '#09090b',
+        border: '#18181b',
+        stars: ['Zico', 'Júnior', 'Nunes', 'Adílio'],
+        scorers: ['Zico', 'Nunes', 'Adílio', 'Tita']
+      },
+      {
+        id: 'boca00',
+        name: 'Boca Juniors 2000–03',
+        short: 'BOC',
+        ovr: 89,
+        bg: '#1d4ed8',
+        fg: '#facc15',
+        border: '#facc15',
+        stars: ['Riquelme', 'Palermo', 'Tévez', 'Córdoba'],
+        scorers: ['Palermo', 'Riquelme', 'Delgado', 'Tévez']
+      },
+      {
+        id: 'pal20',
+        name: 'Palmeiras 2020–23',
+        short: 'PAL',
+        ovr: 90,
+        bg: '#166534',
+        fg: '#ffffff',
+        border: '#4ade80',
+        stars: ['Raphael Veiga', 'Gustavo Gómez', 'Dudu', 'Endrick'],
+        scorers: ['Raphael Veiga', 'Dudu', 'Endrick', 'Rony']
+      },
+      {
+        id: 'santos62',
+        name: 'Santos 1962–63',
+        short: 'SAN',
+        ovr: 91,
+        bg: '#fafafa',
+        fg: '#09090b',
+        border: '#d4af37',
+        stars: ['Pelé', 'Coutinho', 'Pepe', 'Zito'],
+        scorers: ['Pelé', 'Coutinho', 'Pepe', 'Dorval']
+      },
+      {
+        id: 'chelsea12',
+        name: 'Chelsea 2012',
+        short: 'CHE',
+        ovr: 91,
+        bg: '#1e40af',
+        fg: '#ffffff',
+        border: '#93c5fd',
+        stars: ['Petr Čech', 'Lampard', 'Hazard', 'Torres'],
+        scorers: ['Fernando Torres', 'Eden Hazard', 'Frank Lampard', 'Juan Mata']
+      }
+    ];
+
+    const STAGE_LABELS = [
+      'Jogo 1 • Fase Classificatória',
+      'Jogo 2 • Fase Classificatória',
+      'Jogo 3 • Fase Classificatória',
+      'Jogo 4 • Oitavas Históricas',
+      'Jogo 5 • Quartas de Final',
+      'Jogo 6 • Semifinal',
+      'Jogo 7 • Grande Final'
+    ];
+
+    const GOAL_METHODS = [
+      { tag: 'falta', desc: 'em cobrança de falta perfeita no ângulo!' },
+      { tag: 'cabeça', desc: 'de cabeça, subindo mais alto que toda a zaga!' },
+      { tag: 'carrinho', desc: 'de carrinho, na raça, completando na pequena área!' },
+      { tag: 'fora da área', desc: 'com um chutaço de fora da área sem chances!' },
+      { tag: 'pênalti', desc: 'de pênalti, deslocando o goleiro com categoria!' },
+      { tag: 'voleio', desc: 'emendando um voleio espetacular de primeira!' },
+      { tag: 'cobertura', desc: 'com um toque sutil por cobertura na saída do goleiro!' },
+      { tag: 'contra-ataque', desc: 'em contra-ataque fulminante, batendo rasteiro!' }
+    ];
+
+    let audioCtx = null;
+    let isMuted = false;
+
+    function initAudio() {
+      if (!audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (AudioContext) audioCtx = new AudioContext();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(() => {});
+      }
+    }
+
+    function playTone(freq, duration, type = 'sine', vol = 0.08, delay = 0) {
+      if (isMuted) return;
+      initAudio();
+      if (!audioCtx) return;
+      try {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime + delay);
+        gain.gain.setValueAtTime(vol, audioCtx.currentTime + delay);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + delay + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(audioCtx.currentTime + delay);
+        osc.stop(audioCtx.currentTime + delay + duration);
+      } catch (e) {}
+    }
+
+    const sfx = {
+      dice: () => {
+        playTone(320, 0.05, 'triangle', 0.07, 0);
+        playTone(440, 0.05, 'triangle', 0.07, 0.06);
+        playTone(580, 0.08, 'triangle', 0.08, 0.12);
+      },
+      pick: () => {
+        playTone(523.25, 0.08, 'sine', 0.09, 0);
+        playTone(659.25, 0.12, 'sine', 0.09, 0.06);
+      },
+      whistle: () => {
+        playTone(2600, 0.14, 'sine', 0.06, 0);
+        playTone(2750, 0.22, 'sine', 0.06, 0.16);
+      },
+      goalHome: () => {
+        playTone(523.25, 0.15, 'triangle', 0.12, 0);
+        playTone(659.25, 0.15, 'triangle', 0.12, 0.12);
+        playTone(783.99, 0.35, 'triangle', 0.14, 0.24);
+      },
+      goalAway: () => {
+        playTone(220, 0.2, 'sawtooth', 0.07, 0);
+        playTone(185, 0.3, 'sawtooth', 0.07, 0.18);
+      }
+    };
+
+    const state = {
+      phase: 'setup',
+      formation: '4-3-3',
+      mode: 'classic',
+      posture: 'balanced',
+      lineup: Array(11).fill(null),
+      rerolls: 1,
+      currentEra: null,
+      pickedInCurrentEra: false,
+      selectedPlayer: null,
+      isRolling: false,
+      roundIndex: 0,
+      activeChallenges: [],
+      matchGoalsLog: [],
+      results: [],
+      goalsFor: 0,
+      goalsAgainst: 0,
+      scorerTallies: {},
+      matchRunning: false,
+      matchFinished: false,
+      simTimer: null
+    };
+
+    const STORAGE_KEY = 'timao_7x0_stats_v1';
+    function loadCareerStats() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return { bestWins: 0, bestLosses: 0, titles: 0, runs: 0 };
+    }
+    function saveCareerStats(wonAll, wins) {
+      try {
+        const cur = loadCareerStats();
+        cur.runs += 1;
+        if (wonAll) cur.titles += 1;
+        if (wins > cur.bestWins || (wins === 7 && cur.bestWins < 7)) {
+          cur.bestWins = wins;
+          cur.bestLosses = wonAll ? 0 : 1;
+        }
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(cur));
+      } catch (e) {}
+    }
+
+    const COMPATIBLE_MAP = {
+      GOL: [],
+      LD: ['ZAG', 'LE'],
+      LE: ['ZAG', 'LD'],
+      ZAG: ['LD', 'LE', 'VOL'],
+      VOL: ['ZAG', 'MEI'],
+      MEI: ['VOL', 'ATA'],
+      ATA: ['MEI']
+    };
+
+    function getFitLevel(playerPos, slotPos) {
+      if (playerPos === slotPos) return 'ideal';
+      if (COMPATIBLE_MAP[slotPos] && COMPATIBLE_MAP[slotPos].includes(playerPos)) return 'compat';
+      return 'bad';
+    }
+
+    function getEffectiveOvr(player, slotPos) {
+      const fit = getFitLevel(player.pos, slotPos);
+      if (fit === 'ideal') return player.ovr;
+      if (fit === 'compat') return Math.max(55, player.ovr - 5);
+      if (slotPos === 'GOL' || player.pos === 'GOL') return Math.max(45, player.ovr - 25);
+      return Math.max(50, player.ovr - 15);
+    }
+
+    function computeTeamMetrics() {
+      const slots = FORMATIONS[state.formation];
+      let filled = 0;
+      let totalOvr = 0;
+      const eraCounts = {};
+
+      state.lineup.forEach((p, idx) => {
+        if (p) {
+          filled++;
+          totalOvr += getEffectiveOvr(p, slots[idx].accept[0]);
+          eraCounts[p.eraId] = (eraCounts[p.eraId] || 0) + 1;
+        }
+      });
+
+      let chem = 0;
+      Object.values(eraCounts).forEach(count => {
+        if (count >= 2) chem += count * (count - 1);
+      });
+      chem = Math.min(20, chem);
+
+      const avgOvr = filled > 0 ? Math.round((totalOvr / filled) + (chem * 0.25)) : 0;
+      return { filled, avgOvr, chem };
+    }
+
+    function isPlayerAlreadyDrafted(baseId) {
+      return state.lineup.some(p => p && p.baseId === baseId);
+    }
+
+    const $ = id => document.getElementById(id);
+
+    let toastTimeout = null;
+    function showToast(msg) {
+      $('toastMsg').textContent = msg;
+      $('toast').classList.remove('hidden');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => $('toast').classList.add('hidden'), 3000);
+    }
+
+    function renderSetupOptions() {
+      const fContainer = $('formationOptions');
+      fContainer.innerHTML = '';
+      Object.keys(FORMATIONS).forEach(fmt => {
+        const active = state.formation === fmt;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `p-3 rounded-xl border text-left transition cursor-pointer ${
+          active ? 'border-amber-500 bg-amber-500/10' : 'border-zinc-800 bg-zinc-950/70 hover:border-zinc-700'
+        }`;
+        btn.innerHTML = `
+          <div class="font-black text-sm text-white">${fmt}</div>
+          <div class="text-[11px] text-zinc-400 mt-0.5">${
+            fmt === '4-3-3' ? 'Pontas abertos' :
+            fmt === '4-4-2' ? 'Clássico equilibrado' :
+            fmt === '3-5-2' ? 'Meio povoado' : 'Meia central armador'
+          }</div>
+        `;
+        btn.addEventListener('click', () => {
+          state.formation = fmt;
+          renderSetupOptions();
+        });
+        fContainer.appendChild(btn);
+      });
+
+      document.querySelectorAll('.mode-btn').forEach(btn => {
+        const active = btn.dataset.mode === state.mode;
+        btn.className = `mode-btn text-left p-3 rounded-xl border transition cursor-pointer ${
+          active ? 'border-amber-500 bg-amber-500/10' : 'border-zinc-800 bg-zinc-950/70 hover:border-zinc-700'
+        }`;
+      });
+
+      document.querySelectorAll('.posture-btn').forEach(btn => {
+        const active = btn.dataset.posture === state.posture;
+        btn.className = `posture-btn p-3 rounded-xl border text-center transition cursor-pointer ${
+          active ? 'border-amber-500 bg-amber-500/10' : 'border-zinc-800 bg-zinc-950/70 hover:border-zinc-700'
+        }`;
+      });
+
+      const stats = loadCareerStats();
+      $('statBest').textContent = stats.bestWins === 7 ? '7-0 (Campeão!)' : `${stats.bestWins}-${stats.bestLosses}`;
+      $('statTitles').textContent = stats.titles;
+      $('statRuns').textContent = stats.runs;
+    }
+
+    function renderPitch() {
+      const container = $('pitchSlots');
+      container.innerHTML = '';
+      const slots = FORMATIONS[state.formation];
+      const showRatings = state.mode === 'classic' || state.phase !== 'draft';
+
+      slots.forEach((slot, idx) => {
+        const player = state.lineup[idx];
+        const el = document.createElement('button');
+        el.type = 'button';
+        el.style.left = `${slot.x}%`;
+        el.style.top = `${slot.y}%`;
+        el.style.transform = 'translate(-50%, -50%)';
+
+        if (player) {
+          const fit = getFitLevel(player.pos, slot.accept[0]);
+          const effOvr = getEffectiveOvr(player, slot.accept[0]);
+          const ringColor = fit === 'ideal' ? 'border-emerald-400' : fit === 'compat' ? 'border-amber-400' : 'border-rose-500';
+
+          el.className = `absolute flex flex-col items-center group cursor-default`;
+          el.innerHTML = `
+            <div class="relative w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-zinc-950 border-2 ${ringColor} flex flex-col items-center justify-center shadow-lg">
+              <span class="text-[9px] font-black text-zinc-400 leading-none">${slot.label}</span>
+              <span class="text-xs font-black ${fit === 'ideal' ? 'text-white' : fit === 'compat' ? 'text-amber-300' : 'text-rose-400'} leading-tight mt-0.5">
+                ${showRatings ? effOvr : '?'}
+              </span>
+              <span class="absolute -top-1 -right-1 px-1 rounded bg-white text-zinc-950 text-[8px] font-black">${player.eraYear.slice(-2)}</span>
+            </div>
+            <div class="mt-1 px-1.5 py-0.5 rounded bg-zinc-950/90 border border-zinc-800 text-[10px] sm:text-[11px] font-bold text-white whitespace-nowrap max-w-[92px] truncate shadow">
+              ${player.name}
+            </div>
+          `;
+        } else {
+          let fitClass = 'border-white/40 bg-zinc-950/65 hover:bg-zinc-900/90 text-white';
+          let pulseClass = '';
+          if (state.selectedPlayer) {
+            const fit = getFitLevel(state.selectedPlayer.pos, slot.accept[0]);
+            pulseClass = 'slot-pulse';
+            if (fit === 'ideal') fitClass = 'border-emerald-400 bg-emerald-950/80 text-emerald-300 scale-105';
+            else if (fit === 'compat') fitClass = 'border-amber-400 bg-amber-950/80 text-amber-300';
+            else fitClass = 'border-rose-500/80 bg-rose-950/70 text-rose-300';
+          }
+
+          el.className = `absolute flex flex-col items-center cursor-pointer transition-transform`;
+          el.innerHTML = `
+            <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-full border-2 border-dashed ${fitClass} ${pulseClass} flex flex-col items-center justify-center shadow-md">
+              <span class="text-[10px] sm:text-xs font-black">${slot.label}</span>
+            </div>
+            <div class="mt-1 px-1.5 py-0.5 rounded bg-black/50 text-[9px] font-semibold text-zinc-300">
+              Vaga
+            </div>
+          `;
+          el.addEventListener('click', () => handleSlotClick(idx));
+        }
+        container.appendChild(el);
+      });
+
+      const metrics = computeTeamMetrics();
+      $('draftCount').textContent = `${metrics.filled}/11`;
+      $('teamChem').textContent = `+${metrics.chem}`;
+      $('teamOvr').textContent = (state.mode === 'classic' || state.phase !== 'draft')
+        ? (metrics.filled > 0 ? metrics.avgOvr : '--')
+        : 'Oculto';
+      $('pitchFormationBadge').textContent = state.formation;
+      $('pitchModeBadge').textContent = state.mode === 'classic' ? 'Modo Clássico' : 'Modo Almanaque';
+    }
+
+    function renderEraPanel() {
+      $('rerollsLeft').textContent = state.rerolls;
+      $('rerollBtnCount').textContent = state.rerolls;
+      $('btnReroll').disabled = state.rerolls <= 0 || !state.currentEra || state.pickedInCurrentEra || state.isRolling;
+      $('btnRollDice').disabled = state.isRolling || (state.currentEra && !state.pickedInCurrentEra);
+
+      const list = $('eraPlayersList');
+      list.innerHTML = '';
+
+      if (!state.currentEra) {
+        $('eraYearTag').textContent = 'Aguardando sorteio';
+        $('eraTitle').textContent = 'Gire o dado para começar';
+        $('eraSubtitle').textContent = 'Escolha 1 jogador da era sorteada';
+        $('pickStatusText').textContent = '';
+        list.innerHTML = `
+          <div class="text-center py-10 text-xs text-zinc-500 border border-dashed border-zinc-800 rounded-xl">
+            Clique em <strong>Rolar Dado</strong> para revelar os ídolos disponíveis.
+          </div>
+        `;
+        return;
+      }
+
+      $('eraYearTag').textContent = `ERA ${state.currentEra.year}`;
+      $('eraTitle').textContent = state.currentEra.name;
+      $('eraSubtitle').textContent = state.currentEra.desc;
+      $('pickStatusText').textContent = state.selectedPlayer
+        ? `Selecionado: ${state.selectedPlayer.name} — clique numa vaga no campo!`
+        : 'Selecione 1 jogador abaixo';
+
+      state.currentEra.players.forEach(p => {
+        const already = isPlayerAlreadyDrafted(p.baseId);
+        const isSelected = state.selectedPlayer && state.selectedPlayer.baseId === p.baseId;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.disabled = already || state.pickedInCurrentEra;
+
+        btn.className = `w-full px-3 py-2 rounded-xl border text-left flex items-center justify-between gap-2 transition ${
+          already
+            ? 'border-zinc-800/60 bg-zinc-950/40 opacity-40 cursor-not-allowed'
+            : isSelected
+            ? 'border-amber-400 bg-amber-500/15 cursor-pointer'
+            : 'border-zinc-800 bg-zinc-950/80 hover:border-zinc-600 cursor-pointer'
+        }`;
+
+        const posColors = {
+          GOL: 'bg-amber-500/20 text-amber-300',
+          LD: 'bg-sky-500/20 text-sky-300',
+          LE: 'bg-sky-500/20 text-sky-300',
+          ZAG: 'bg-sky-500/20 text-sky-300',
+          VOL: 'bg-emerald-500/20 text-emerald-300',
+          MEI: 'bg-purple-500/20 text-purple-300',
+          ATA: 'bg-rose-500/20 text-rose-300'
+        };
+
+        btn.innerHTML = `
+          <div class="flex items-center gap-2.5 min-w-0">
+            <span class="px-1.5 py-0.5 rounded text-[10px] font-black ${posColors[p.pos] || 'bg-zinc-800 text-zinc-300'}">${p.pos}</span>
+            <span class="text-xs sm:text-sm font-bold text-white truncate">${p.name}</span>
+            ${already ? '<span class="text-[10px] text-zinc-500 font-semibold">(Já escalado)</span>' : ''}
+          </div>
+          <span class="px-2 py-0.5 rounded bg-zinc-900 border border-zinc-800 text-xs font-black text-amber-400 shrink-0">
+            ${state.mode === 'classic' ? p.ovr : '?'}
+          </span>
+        `;
+
+        if (!already && !state.pickedInCurrentEra) {
+          btn.addEventListener('click', () => {
+            state.selectedPlayer = p;
+            $('selectedPlayerBanner').textContent = `Escalando: ${p.name} (${p.pos})`;
+            $('selectedPlayerBanner').classList.remove('hidden');
+            renderEraPanel();
+            renderPitch();
+          });
+        }
+        list.appendChild(btn);
+      });
+    }
+
+    function rollEra(isReroll = false) {
+      if (state.isRolling) return;
+      if (isReroll && state.rerolls <= 0) return;
+
+      if (isReroll) state.rerolls--;
+      state.isRolling = true;
+      state.selectedPlayer = null;
+      state.pickedInCurrentEra = false;
+      $('selectedPlayerBanner').classList.add('hidden');
+      $('diceBox').classList.add('dice-rolling');
+      sfx.dice();
+
+      const availableEras = CORINTHIANS_ERAS.filter(era => {
+        if (state.currentEra && era.id === state.currentEra.id) return false;
+        return era.players.some(p => !isPlayerAlreadyDrafted(p.baseId));
+      });
+
+      const chosen = availableEras[Math.floor(Math.random() * availableEras.length)] || CORINTHIANS_ERAS[0];
+
+      setTimeout(() => {
+        $('diceBox').classList.remove('dice-rolling');
+        state.isRolling = false;
+        state.currentEra = chosen;
+        renderEraPanel();
+        renderPitch();
+      }, 480);
+    }
+
+    function handleSlotClick(slotIdx) {
+      if (state.phase !== 'draft') return;
+      if (!state.selectedPlayer) {
+        showToast('Primeiro selecione um jogador da era sorteada!');
+        return;
+      }
+      if (state.lineup[slotIdx]) return;
+
+      sfx.pick();
+      state.lineup[slotIdx] = {
+        ...state.selectedPlayer,
+        eraId: state.currentEra.id,
+        eraYear: state.currentEra.year,
+        slotIndex: slotIdx
+      };
+      state.selectedPlayer = null;
+      state.pickedInCurrentEra = true;
+      $('selectedPlayerBanner').classList.add('hidden');
+
+      const filled = state.lineup.filter(Boolean).length;
+      renderPitch();
+
+      if (filled >= 11) {
+        setTimeout(() => startCampaign(), 400);
+      } else {
+        state.currentEra = null;
+        renderEraPanel();
+      }
+    }
+
+    function pickRandomChallenges() {
+      const shuffled = [...RIVAL_POOL].sort(() => Math.random() - 0.5);
+      const selected = shuffled.slice(0, 7).sort((a, b) => a.ovr - b.ovr);
+      return selected.map((r, i) => ({
+        ...r,
+        round: i + 1,
+        competition: STAGE_LABELS[i]
+      }));
+    }
+
+    function startCampaign() {
+      state.phase = 'match';
+      state.roundIndex = 0;
+      state.activeChallenges = pickRandomChallenges();
+      state.results = [];
+      state.goalsFor = 0;
+      state.goalsAgainst = 0;
+      state.scorerTallies = {};
+
+      $('panelDraft').classList.add('hidden');
+      $('panelMatch').classList.remove('hidden');
+      $('campaignBadge').classList.remove('hidden');
+      $('campaignBadge').classList.add('flex');
+      $('draftHint').innerHTML = '<span class="text-emerald-400 font-bold">Time fechado! Hora de encarar os 7 desafios rumo ao 7x0.</span>';
+
+      renderPitch();
+      setupMatchUI();
+    }
+
+    function updateLivePostureButtons() {
+      document.querySelectorAll('.live-posture-btn').forEach(btn => {
+        const active = btn.dataset.livePosture === state.posture;
+        btn.className = `live-posture-btn px-2.5 py-1 rounded-lg text-[11px] font-bold border transition cursor-pointer ${
+          active ? 'border-amber-500 bg-amber-500/15 text-amber-400' : 'border-zinc-800 text-zinc-400 hover:border-zinc-700'
+        }`;
+      });
+    }
+
+    function setupMatchUI() {
+      clearInterval(state.simTimer);
+      state.matchRunning = false;
+      state.matchFinished = false;
+
+      const rival = state.activeChallenges[state.roundIndex];
+      const metrics = computeTeamMetrics();
+      state.matchGoalsLog = [];
+      $('matchScorersLine').classList.add('hidden');
+      $('matchScorersLine').innerHTML = '';
+
+      $('campaignBadgeText').textContent = `${state.results.length} / 7`;
+      $('roundLabel').textContent = `Jogo ${state.roundIndex + 1} de 7`;
+      $('matchCompetition').textContent = rival.competition;
+      $('matchHomeOvr').textContent = metrics.avgOvr;
+      $('matchAwayOvr').textContent = rival.ovr;
+
+      $('rivalCrest').textContent = rival.short;
+      $('rivalCrest').style.backgroundColor = rival.bg;
+      $('rivalCrest').style.color = rival.fg;
+      $('rivalCrest').style.borderColor = rival.border;
+      $('rivalName').textContent = rival.name;
+      $('rivalStarsText').textContent = rival.stars.join(', ');
+
+      $('scoreHome').textContent = '0';
+      $('scoreAway').textContent = '0';
+      $('matchClock').textContent = 'Pré-Jogo';
+      $('matchClock').className = 'text-xs font-bold text-zinc-400 mt-0.5';
+      $('penaltyScore').classList.add('hidden');
+
+      $('statPossHome').textContent = '50%';
+      $('statPossAway').textContent = '50%';
+      $('statShotsHome').textContent = '0';
+      $('statShotsAway').textContent = '0';
+      $('statSavesHome').textContent = '0';
+      $('statSavesAway').textContent = '0';
+
+      $('commentaryFeed').innerHTML = `<div class="text-zinc-400">Tudo pronto! Seu Timão (OVR <strong>${metrics.avgOvr}</strong>) enfrenta o <strong>${rival.name}</strong> (OVR ${rival.ovr}).</div>`;
+      $('btnPlayMatch').disabled = false;
+      $('btnFastSim').disabled = false;
+      $('matchControls').classList.remove('hidden');
+      $('btnNextMatch').classList.add('hidden');
+
+      const dots = $('progressDots');
+      dots.innerHTML = '';
+      for (let i = 0; i < 7; i++) {
+        const res = state.results[i];
+        const dot = document.createElement('div');
+        if (res) {
+          dot.className = `h-2 rounded-full ${res.won ? 'bg-emerald-500' : 'bg-rose-500'}`;
+        } else if (i === state.roundIndex) {
+          dot.className = 'h-2 rounded-full bg-amber-400 animate-pulse';
+        } else {
+          dot.className = 'h-2 rounded-full bg-zinc-800';
+        }
+        dots.appendChild(dot);
+      }
+
+      updateLivePostureButtons();
+    }
+
+    function pickRandomScorer(isHome, rival) {
+      if (!isHome) {
+        return rival.scorers[Math.floor(Math.random() * rival.scorers.length)];
+      }
+      const slots = FORMATIONS[state.formation];
+      const pool = [];
+      state.lineup.forEach((p, idx) => {
+        if (!p) return;
+        const pos = slots[idx].accept[0];
+        const weight = pos === 'ATA' ? 6 : pos === 'MEI' ? 4 : pos === 'VOL' ? 2 : 1;
+        for (let w = 0; w < weight; w++) pool.push(p.name);
+      });
+      return pool[Math.floor(Math.random() * pool.length)] || 'Timão';
+    }
+
+    function getKeeperName() {
+      return state.lineup[0] ? state.lineup[0].name : 'Goleiro';
+    }
+
+    function addCommentary(minute, text, type = 'normal') {
+      const feed = $('commentaryFeed');
+      const div = document.createElement('div');
+      if (type === 'goal-home') {
+        div.className = 'px-2.5 py-1.5 rounded-lg bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 font-bold';
+      } else if (type === 'goal-away') {
+        div.className = 'px-2.5 py-1.5 rounded-lg bg-rose-500/15 border border-rose-500/40 text-rose-300 font-bold';
+      } else if (type === 'info') {
+        div.className = 'text-amber-300 font-semibold';
+      } else {
+        div.className = 'text-zinc-300';
+      }
+      div.innerHTML = `<span class="text-zinc-500 font-mono mr-1.5">${minute}'</span> ${text}`;
+      feed.appendChild(div);
+      feed.scrollTop = feed.scrollHeight;
+    }
+
+    function runMatch(instant = false) {
+      if (state.matchRunning || state.matchFinished) return;
+      state.matchRunning = true;
+      $('btnPlayMatch').disabled = true;
+      $('btnFastSim').disabled = true;
+      $('commentaryFeed').innerHTML = '';
+      sfx.whistle();
+
+      const rival = state.activeChallenges[state.roundIndex];
+      const metrics = computeTeamMetrics();
+      const homeOvr = metrics.avgOvr;
+      const awayOvr = rival.ovr;
+
+      let attMod = 0, defMod = 0, possBase = 50;
+      if (state.posture === 'offensive') { attMod = 0.018; defMod = 0.012; possBase = 56; }
+      if (state.posture === 'defensive') { attMod = -0.012; defMod = -0.016; possBase = 43; }
+
+      const diff = homeOvr - awayOvr;
+      const homeChancePerTick = Math.max(0.02, 0.055 + diff * 0.004 + attMod);
+      const awayChancePerTick = Math.max(0.02, 0.055 - diff * 0.004 + defMod);
+
+      let minute = 0;
+      let homeGoals = 0, awayGoals = 0;
+      let shotsHome = 0, shotsAway = 0;
+      let savesHome = 0, savesAway = 0;
+      const possHome = Math.min(68, Math.max(32, Math.round(possBase + diff * 1.1)));
+      $('statPossHome').textContent = `${possHome}%`;
+      $('statPossAway').textContent = `${100 - possHome}%`;
+
+      addCommentary(0, `Apita o árbitro! Bola rolando para Timão Imortal x ${rival.name}!`, 'info');
+
+      function step() {
+        minute += 3;
+        $('matchClock').textContent = `${Math.min(90, minute)}'`;
+        $('matchClock').className = 'text-xs font-bold text-emerald-400 mt-0.5';
+
+        if (Math.random() < homeChancePerTick * 2.1) {
+          shotsHome++;
+          $('statShotsHome').textContent = shotsHome;
+          const scorer = pickRandomScorer(true, rival);
+          if (Math.random() < 0.43 + diff * 0.012) {
+            homeGoals++;
+            $('scoreHome').textContent = homeGoals;
+            state.scorerTallies[scorer] = (state.scorerTallies[scorer] || 0) + 1;
+            const method = GOAL_METHODS[Math.floor(Math.random() * GOAL_METHODS.length)];
+            state.matchGoalsLog.push(`<span class="text-emerald-400 font-bold">${minute}' ${scorer}</span> (${method.tag})`);
+            $('matchScorersLine').innerHTML = '⚽ ' + state.matchGoalsLog.join(' • ');
+            $('matchScorersLine').classList.remove('hidden');
+            if (!instant) sfx.goalHome();
+            addCommentary(minute, `GOOOOL DO CORINTHIANS! ${scorer} marca ${method.desc}`, 'goal-home');
+          } else {
+            savesAway++;
+            $('statSavesAway').textContent = savesAway;
+            if (Math.random() < 0.45) {
+              addCommentary(minute, `Quase! ${scorer} finaliza com perigo, mas o goleiro adversário salva.`);
+            }
+          }
+        }
+
+        if (Math.random() < awayChancePerTick * 2.1) {
+          shotsAway++;
+          $('statShotsAway').textContent = shotsAway;
+          const scorer = pickRandomScorer(false, rival);
+          const gk = getKeeperName();
+          if (Math.random() < 0.40 - diff * 0.012) {
+            awayGoals++;
+            $('scoreAway').textContent = awayGoals;
+            const method = GOAL_METHODS[Math.floor(Math.random() * GOAL_METHODS.length)];
+            state.matchGoalsLog.push(`<span class="text-rose-400 font-bold">${minute}' ${scorer}</span> (${method.tag})`);
+            $('matchScorersLine').innerHTML = '⚽ ' + state.matchGoalsLog.join(' • ');
+            $('matchScorersLine').classList.remove('hidden');
+            if (!instant) sfx.goalAway();
+            addCommentary(minute, `Gol do ${rival.name}. ${scorer} balança a rede ${method.desc}`, 'goal-away');
+          } else {
+            savesHome++;
+            $('statSavesHome').textContent = savesHome;
+            if (Math.random() < 0.5) {
+              addCommentary(minute, `MILAGRE DE ${gk.toUpperCase()}! Grande defesa para salvar o Timão!`);
+            }
+          }
+        }
+
+        if (minute >= 90) {
+          clearInterval(state.simTimer);
+          finishMatch(homeGoals, awayGoals, rival, homeOvr, awayOvr);
+        }
+      }
+
+      if (instant) {
+        while (minute < 90) step();
+      } else {
+        state.simTimer = setInterval(step, 140);
+      }
+    }
+
+    function finishMatch(homeGoals, awayGoals, rival, homeOvr, awayOvr) {
+      state.matchRunning = false;
+      state.matchFinished = true;
+      sfx.whistle();
+
+      let won = homeGoals > awayGoals;
+      let penHome = null, penAway = null;
+
+      if (homeGoals === awayGoals) {
+        const gkBonus = (state.lineup[0] && state.lineup[0].ovr >= 90) ? 0.08 : 0;
+        penHome = 0; penAway = 0;
+        for (let k = 0; k < 5; k++) {
+          if (Math.random() < 0.76 + (homeOvr - awayOvr) * 0.005) penHome++;
+          if (Math.random() < 0.74 - gkBonus) penAway++;
+        }
+        while (penHome === penAway) {
+          const h = Math.random() < 0.75 + gkBonus;
+          const a = Math.random() < 0.73 - gkBonus;
+          if (h) penHome++;
+          if (a) penAway++;
+        }
+        won = penHome > penAway;
+        $('penaltyScore').textContent = `Pênaltis: ${penHome} x ${penAway}`;
+        $('penaltyScore').classList.remove('hidden');
+        addCommentary(90, `Fim de papo! Empate em ${homeGoals}x${awayGoals}. Nos pênaltis: Timão ${penHome} x ${penAway} ${rival.name}!`, won ? 'goal-home' : 'goal-away');
+      } else {
+        addCommentary(90, `Fim de jogo! Placar final: Timão ${homeGoals} x ${awayGoals} ${rival.name}.`, won ? 'goal-home' : 'goal-away');
+      }
+
+      $('matchClock').textContent = 'Encerrado';
+      $('matchClock').className = `text-xs font-bold mt-0.5 ${won ? 'text-emerald-400' : 'text-rose-400'}`;
+
+      state.goalsFor += homeGoals;
+      state.goalsAgainst += awayGoals;
+      state.results.push({ won, homeGoals, awayGoals, penHome, penAway, rivalName: rival.name });
+      $('campaignBadgeText').textContent = `${state.results.filter(r => r.won).length} / 7`;
+
+      const dots = $('progressDots').children;
+      if (dots[state.roundIndex]) {
+        dots[state.roundIndex].className = `h-2 rounded-full ${won ? 'bg-emerald-500' : 'bg-rose-500'}`;
+      }
+
+      $('matchControls').classList.add('hidden');
+      $('btnNextMatch').classList.remove('hidden');
+
+      if (!won) {
+        $('btnNextMatch').innerHTML = `<span>VER RESUMO DA CAMPANHA</span> <i data-lucide="flag" class="w-4 h-4"></i>`;
+      } else if (state.roundIndex === 6) {
+        $('btnNextMatch').innerHTML = `<span>LEVANTAR A TAÇA 7x0!</span> <i data-lucide="trophy" class="w-4 h-4"></i>`;
+      } else {
+        $('btnNextMatch').innerHTML = `<span>PRÓXIMO DESAFIO (${state.roundIndex + 2}/7)</span> <i data-lucide="arrow-right" class="w-4 h-4"></i>`;
+      }
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function showSummary(wonAll) {
+      state.phase = 'summary';
+      $('panelMatch').classList.add('hidden');
+      $('panelSummary').classList.remove('hidden');
+
+      const wins = state.results.filter(r => r.won).length;
+      const losses = state.results.length - wins;
+      saveCareerStats(wonAll, wins);
+
+      if (wonAll) {
+        $('summaryIconBox').className = 'w-16 h-16 mx-auto rounded-2xl bg-amber-500/20 text-amber-400 border border-amber-500/40 flex items-center justify-center';
+        $('summaryTag').className = 'text-xs font-extrabold uppercase tracking-wider text-amber-400';
+        $('summaryTag').textContent = 'Campanha Perfeita • 7x0';
+        $('summaryTitle').textContent = 'CAMPEÃO INVICTO!';
+        $('summaryDesc').textContent = 'Seu esquadrão alvinegro superou todos os 7 gigantes históricos e entrou para a eternidade!';
+        if (window.confetti) {
+          confetti({ particleCount: 120, spread: 80, origin: { y: 0.6 }, colors: ['#ffffff', '#09090b', '#d4af37'] });
+        }
+      } else {
+        $('summaryIconBox').className = 'w-16 h-16 mx-auto rounded-2xl bg-rose-500/15 text-rose-400 border border-rose-500/30 flex items-center justify-center';
+        $('summaryTag').className = 'text-xs font-extrabold uppercase tracking-wider text-rose-400';
+        $('summaryTag').textContent = 'Fim da Linha';
+        $('summaryTitle').textContent = `Campanha ${wins}x${losses}`;
+        const lastRival = state.results[state.results.length - 1]?.rivalName || 'rival';
+        $('summaryDesc').textContent = `O Timão parou diante do ${lastRival}. Ajuste o esquema e tente buscar o 7x0 novamente!`;
+      }
+
+      $('sumRecord').textContent = `${wins}-${losses}`;
+      $('sumGF').textContent = state.goalsFor;
+      $('sumGA').textContent = state.goalsAgainst;
+
+      const entries = Object.entries(state.scorerTallies).sort((a, b) => b[1] - a[1]);
+      $('sumTopScorer').innerHTML = entries.length > 0
+        ? `Artilheiro do Timão: <strong class="text-white">${entries[0][0]}</strong> (${entries[0][1]} gol${entries[0][1] > 1 ? 's' : ''})`
+        : 'Nenhum gol marcado nesta campanha.';
+    }
+
+    function copySummaryText() {
+      const wins = state.results.filter(r => r.won).length;
+      const losses = state.results.length - wins;
+      const metrics = computeTeamMetrics();
+      const names = state.lineup.filter(Boolean).map(p => `${p.name} (${p.eraYear.slice(-2)})`).join(', ');
+      const text = `⚫⚪ TIMÃO 7x0 (${state.formation} | ${state.mode === 'classic' ? 'Clássico' : 'Almanaque'})\n` +
+        `🏆 Resultado: ${wins}x${losses} | Força: ${metrics.avgOvr}\n` +
+        `⚽ Gols: ${state.goalsFor} pró / ${state.goalsAgainst} contra\n` +
+        `📋 Meu XI: ${names}`;
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast('Resumo copiado para a área de transferência!')).catch(() => fallbackCopy(text));
+      } else {
+        fallbackCopy(text);
+      }
+    }
+
+    function fallbackCopy(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('Resumo copiado!');
+      } catch (e) {
+        showToast('Não foi possível copiar automaticamente.');
+      }
+      document.body.removeChild(ta);
+    }
+
+    function resetToSetup() {
+      clearInterval(state.simTimer);
+      state.phase = 'setup';
+      state.lineup = Array(11).fill(null);
+      state.rerolls = 1;
+      state.currentEra = null;
+      state.pickedInCurrentEra = false;
+      state.selectedPlayer = null;
+      state.isRolling = false;
+      state.matchRunning = false;
+      state.matchFinished = false;
+
+      $('screenGame').classList.add('hidden');
+      $('screenSetup').classList.remove('hidden');
+      $('panelMatch').classList.add('hidden');
+      $('panelSummary').classList.add('hidden');
+      $('panelDraft').classList.remove('hidden');
+      $('campaignBadge').classList.add('hidden');
+      $('campaignBadge').classList.remove('flex');
+      renderSetupOptions();
+    }
+
+    document.querySelectorAll('.mode-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.mode = btn.dataset.mode;
+        renderSetupOptions();
+      });
+    });
+
+    document.querySelectorAll('.posture-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.posture = btn.dataset.posture;
+        renderSetupOptions();
+      });
+    });
+
+    document.querySelectorAll('.live-posture-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        if (state.matchRunning) return;
+        state.posture = btn.dataset.livePosture;
+        updateLivePostureButtons();
+      });
+    });
+
+    $('btnStartDraft').addEventListener('click', () => {
+      initAudio();
+      state.phase = 'draft';
+      state.lineup = Array(11).fill(null);
+      state.rerolls = 1;
+      state.currentEra = null;
+      state.pickedInCurrentEra = false;
+      state.selectedPlayer = null;
+
+      $('screenSetup').classList.add('hidden');
+      $('screenGame').classList.remove('hidden');
+      $('panelDraft').classList.remove('hidden');
+      $('panelMatch').classList.add('hidden');
+      $('panelSummary').classList.add('hidden');
+      $('draftHint').innerHTML = '<span>Clique em <strong>Rolar Dado</strong> para sortear uma era do Corinthians e escalar 1 jogador.</span><span id="selectedPlayerBanner" class="hidden text-amber-400 font-bold"></span>';
+
+      renderPitch();
+      renderEraPanel();
+    });
+
+    $('btnRollDice').addEventListener('click', () => rollEra(false));
+    $('btnReroll').addEventListener('click', () => rollEra(true));
+    $('btnPlayMatch').addEventListener('click', () => runMatch(false));
+    $('btnFastSim').addEventListener('click', () => runMatch(true));
+
+    $('btnNextMatch').addEventListener('click', () => {
+      const last = state.results[state.results.length - 1];
+      if (!last || !last.won) {
+        showSummary(false);
+      } else if (state.roundIndex >= 6) {
+        showSummary(true);
+      } else {
+        state.roundIndex++;
+        setupMatchUI();
+      }
+    });
+
+    $('btnCopyShare').addEventListener('click', copySummaryText);
+    $('btnPlayAgain').addEventListener('click', resetToSetup);
+    $('btnNewGame').addEventListener('click', resetToSetup);
+
+    $('btnMute').addEventListener('click', () => {
+      isMuted = !isMuted;
+      $('muteIcon').setAttribute('data-lucide', isMuted ? 'volume-x' : 'volume-2');
+      if (window.lucide) lucide.createIcons();
+    });
+
+    $('btnRules').addEventListener('click', () => $('rulesModal').classList.remove('hidden'));
+    $('btnCloseRules').addEventListener('click', () => $('rulesModal').classList.add('hidden'));
+    $('btnGotIt').addEventListener('click', () => $('rulesModal').classList.add('hidden'));
+
+    window.addEventListener('DOMContentLoaded', () => {
+      renderSetupOptions();
+      if (window.lucide) lucide.createIcons();
+    });
+  </script>
+</body>
+</html>
