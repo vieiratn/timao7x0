@@ -19,15 +19,75 @@
     }
     .pitch-bg {
       background:
+        /* Iluminação LED uniforme da Neo Química Arena */
+        radial-gradient(ellipse at 50% 50%, rgba(255, 255, 255, 0.10) 0%, transparent 68%),
+        /* Sombra suave das coberturas Leste/Oeste e Norte/Sul */
+        linear-gradient(90deg, rgba(0, 0, 0, 0.35) 0%, transparent 14%, transparent 86%, rgba(0, 0, 0, 0.35) 100%),
+        linear-gradient(180deg, rgba(0, 0, 0, 0.32) 0%, transparent 10%, transparent 90%, rgba(0, 0, 0, 0.32) 100%),
+        /* Corte quadriculado padrão Itaquera */
+        repeating-linear-gradient(
+          90deg,
+          rgba(255, 255, 255, 0.03) 0px,
+          rgba(255, 255, 255, 0.03) 44px,
+          rgba(0, 0, 0, 0.05) 44px,
+          rgba(0, 0, 0, 0.05) 88px
+        ),
         repeating-linear-gradient(
           0deg,
-          rgba(255, 255, 255, 0.03) 0px,
-          rgba(255, 255, 255, 0.03) 36px,
-          rgba(0, 0, 0, 0.06) 36px,
-          rgba(0, 0, 0, 0.06) 72px
+          rgba(34, 197, 94, 0.11) 0px,
+          rgba(34, 197, 94, 0.11) 44px,
+          rgba(5, 46, 22, 0.22) 44px,
+          rgba(5, 46, 22, 0.22) 88px
         ),
-        radial-gradient(circle at 50% 50%, #15803d 0%, #14532d 70%, #052e16 100%);
-      box-shadow: inset 0 0 60px rgba(0, 0, 0, 0.55);
+        linear-gradient(180deg, #115e38 0%, #16804b 50%, #115e38 100%);
+      box-shadow: inset 0 0 70px rgba(0, 0, 0, 0.6);
+    }
+    .arena-frame {
+      background: linear-gradient(180deg, #18181b 0%, #09090b 100%);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.15);
+    }
+    @keyframes goalBannerPop {
+      0% { opacity: 0; transform: translate(-50%, -50%) scale(0.65); }
+      18% { opacity: 1; transform: translate(-50%, -50%) scale(1.06); }
+      30% { transform: translate(-50%, -50%) scale(1); }
+      82% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+      100% { opacity: 0; transform: translate(-50%, -62%) scale(0.95); }
+    }
+    .goal-banner-anim {
+      animation: goalBannerPop 2.1s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes scoreBump {
+      0% { transform: scale(1); }
+      40% { transform: scale(1.45); color: #34d399; }
+      100% { transform: scale(1); }
+    }
+    .score-bump {
+      display: inline-block;
+      animation: scoreBump 0.55s ease-out;
+    }
+    @keyframes trophyFloat {
+      0%, 100% { transform: translateY(0px) scale(1); }
+      50% { transform: translateY(-10px) scale(1.03); }
+    }
+    @keyframes trophyEntrance {
+      0% { opacity: 0; transform: scale(0.3) translateY(40px) rotate(-8deg); }
+      65% { opacity: 1; transform: scale(1.08) translateY(-6px) rotate(2deg); }
+      100% { opacity: 1; transform: scale(1) translateY(0px) rotate(0deg); }
+    }
+    @keyframes raysSpin {
+      from { transform: translate(-50%, -50%) rotate(0deg); }
+      to { transform: translate(-50%, -50%) rotate(360deg); }
+    }
+    .trophy-entrance {
+      animation: trophyEntrance 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards, trophyFloat 3.2s ease-in-out 0.9s infinite;
+    }
+    .trophy-rays {
+      background: repeating-conic-gradient(
+        from 0deg,
+        rgba(250, 204, 21, 0.16) 0deg 12deg,
+        transparent 12deg 24deg
+      );
+      animation: raysSpin 18s linear infinite;
     }
     @keyframes diceSpin {
       0% { transform: rotate(0deg) scale(1); }
@@ -154,6 +214,7 @@
               </button>
             </div>
           </div>
+
         </div>
 
         <div class="pb-6">
@@ -208,18 +269,58 @@
           </div>
         </div>
 
-        <div class="relative pitch-bg rounded-2xl border-2 border-emerald-900/80 p-3 sm:p-5 overflow-hidden select-none" style="min-height: 500px;">
-          <svg viewBox="0 0 400 560" preserveAspectRatio="none" class="absolute inset-0 w-full h-full pointer-events-none opacity-25">
-            <rect x="12" y="12" width="376" height="536" fill="none" stroke="#ffffff" stroke-width="2" />
-            <line x1="12" y1="280" x2="388" y2="280" stroke="#ffffff" stroke-width="2" />
-            <circle cx="200" cy="280" r="48" fill="none" stroke="#ffffff" stroke-width="2" />
-            <circle cx="200" cy="280" r="3" fill="#ffffff" />
-            <rect x="105" y="12" width="190" height="72" fill="none" stroke="#ffffff" stroke-width="2" />
-            <rect x="150" y="12" width="100" height="28" fill="none" stroke="#ffffff" stroke-width="2" />
-            <rect x="105" y="476" width="190" height="72" fill="none" stroke="#ffffff" stroke-width="2" />
-            <rect x="150" y="520" width="100" height="28" fill="none" stroke="#ffffff" stroke-width="2" />
-          </svg>
-          <div id="pitchSlots" class="relative z-10 w-full h-[480px] sm:h-[520px]"></div>
+        <div class="arena-frame relative rounded-2xl p-2.5 sm:p-3.5 border border-zinc-700/80 overflow-hidden">
+          <!-- Cobertura Arquitetônica Neo Química Arena (Topo e Base) -->
+          <div class="flex items-center justify-between px-2 pb-1.5 text-[9px] font-black uppercase tracking-[0.22em] text-zinc-400">
+            <span class="flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-white shadow-[0_0_6px_#fff]"></span> Setor Norte</span>
+            <span class="text-white/90 tracking-[0.28em]">NEO QUÍMICA ARENA</span>
+            <span class="flex items-center gap-1.5">Setor Sul <span class="w-1.5 h-1.5 rounded-full bg-white shadow-[0_0_6px_#fff]"></span></span>
+          </div>
+          <div class="relative pitch-bg rounded-lg border-2 border-zinc-300/25 p-3 sm:p-4 overflow-hidden select-none" style="min-height: 510px;">
+            <svg viewBox="0 0 400 560" preserveAspectRatio="none" class="absolute inset-0 w-full h-full pointer-events-none">
+              <!-- Outer pitch touchline & goal lines -->
+              <rect x="18" y="18" width="364" height="524" fill="none" stroke="rgba(255,255,255,0.42)" stroke-width="2" />
+              <!-- Halfway line & center circle -->
+              <line x1="18" y1="280" x2="382" y2="280" stroke="rgba(255,255,255,0.42)" stroke-width="2" />
+              <circle cx="200" cy="280" r="50" fill="none" stroke="rgba(255,255,255,0.42)" stroke-width="2" />
+              <circle cx="200" cy="280" r="3.5" fill="rgba(255,255,255,0.65)" />
+              <text x="200" y="285" text-anchor="middle" fill="rgba(255,255,255,0.08)" font-size="20" font-weight="900" letter-spacing="2">SCCP</text>
+              <!-- Corner arcs -->
+              <path d="M 18 28 A 10 10 0 0 0 28 18" fill="none" stroke="rgba(255,255,255,0.42)" stroke-width="2" />
+              <path d="M 372 18 A 10 10 0 0 0 382 28" fill="none" stroke="rgba(255,255,255,0.42)" stroke-width="2" />
+              <path d="M 18 532 A 10 10 0 0 1 28 542" fill="none" stroke="rgba(255,255,255,0.42)" stroke-width="2" />
+              <path d="M 382 532 A 10 10 0 0 0 372 542" fill="none" stroke="rgba(255,255,255,0.42)" stroke-width="2" />
+              <!-- Top Penalty Area, Goal Area, D-Arc & Goal Net -->
+              <rect x="165" y="7" width="70" height="11" fill="rgba(255,255,255,0.08)" stroke="rgba(255,255,255,0.55)" stroke-width="1.5" />
+              <rect x="96" y="18" width="208" height="78" fill="none" stroke="rgba(255,255,255,0.42)" stroke-width="2" />
+              <rect x="146" y="18" width="108" height="30" fill="none" stroke="rgba(255,255,255,0.42)" stroke-width="2" />
+              <circle cx="200" cy="68" r="2.5" fill="rgba(255,255,255,0.6)" />
+              <path d="M 162 96 A 46 46 0 0 0 238 96" fill="none" stroke="rgba(255,255,255,0.42)" stroke-width="2" />
+              <!-- Bottom Penalty Area, Goal Area, D-Arc & Goal Net -->
+              <rect x="165" y="542" width="70" height="11" fill="rgba(255,255,255,0.08)" stroke="rgba(255,255,255,0.55)" stroke-width="1.5" />
+              <rect x="96" y="464" width="208" height="78" fill="none" stroke="rgba(255,255,255,0.42)" stroke-width="2" />
+              <rect x="146" y="512" width="108" height="30" fill="none" stroke="rgba(255,255,255,0.42)" stroke-width="2" />
+              <circle cx="200" cy="492" r="2.5" fill="rgba(255,255,255,0.6)" />
+              <path d="M 162 464 A 46 46 0 0 1 238 464" fill="none" stroke="rgba(255,255,255,0.42)" stroke-width="2" />
+            </svg>
+            <div id="pitchSlots" class="relative z-10 w-full h-[490px] sm:h-[525px]"></div>
+            <!-- Goal Celebration Overlay -->
+            <div id="goalOverlay" class="hidden pointer-events-none absolute left-1/2 top-1/2 z-30 w-[86%] max-w-sm">
+              <div class="bg-zinc-950/95 border-2 border-amber-400 rounded-2xl px-5 py-4 text-center shadow-[0_0_45px_rgba(250,204,21,0.45)]">
+                <div class="h-1 alvinegro-stripe rounded-full mb-2.5"></div>
+                <div class="text-[11px] font-black uppercase tracking-[0.25em] text-amber-400">Sport Club Corinthians Paulista</div>
+                <div class="text-2xl sm:text-3xl font-black text-white tracking-tight mt-0.5">GOOOOL DO TIMÃO!</div>
+                <div id="goalOverlayScorer" class="text-sm sm:text-base font-extrabold text-emerald-400 mt-1"></div>
+                <div id="goalOverlayMethod" class="text-xs text-zinc-300 mt-0.5"></div>
+              </div>
+            </div>
+          </div>
+          <!-- Placas de Publicidade Alvinegras -->
+          <div class="flex items-center justify-between px-2 pt-1.5 text-[9px] font-extrabold uppercase tracking-[0.2em] text-zinc-500">
+            <span>Itaquera • São Paulo</span>
+            <span class="text-zinc-300">Vai, Corinthians!</span>
+            <span>Fiel Torcida</span>
+          </div>
         </div>
 
         <div id="draftHint" class="text-xs text-zinc-400 flex items-center justify-between px-1">
@@ -231,10 +332,14 @@
       <div class="lg:col-span-5 flex flex-col gap-4">
         <!-- PANEL A: DRAFTING -->
         <div id="panelDraft" class="bg-zinc-900/95 border border-zinc-800 rounded-2xl p-4 sm:p-5 shadow-xl flex flex-col gap-4">
+          <div id="injuryAlertBanner" class="hidden rounded-xl bg-rose-500/15 border border-rose-500/40 px-3.5 py-2.5 text-xs text-rose-200 flex items-center gap-2.5">
+            <i data-lucide="heart-pulse" class="w-4 h-4 text-rose-400 shrink-0"></i>
+            <span id="injuryAlertText"></span>
+          </div>
           <div class="flex items-center justify-between">
             <div>
-              <h3 class="text-sm font-black uppercase tracking-wider text-zinc-300">Roleta de Eras</h3>
-              <p class="text-xs text-zinc-500">13 esquadrões históricos do Timão</p>
+              <h3 id="draftPanelTitle" class="text-sm font-black uppercase tracking-wider text-zinc-300">Roleta de Eras</h3>
+              <p id="draftPanelSubtitle" class="text-xs text-zinc-500">13 esquadrões históricos do Timão</p>
             </div>
             <div class="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-zinc-950 border border-zinc-800 text-xs">
               <i data-lucide="refresh-cw" class="w-3.5 h-3.5 text-amber-400"></i>
@@ -281,9 +386,12 @@
         <!-- PANEL B: CAMPAIGN & MATCH SIMULATOR -->
         <div id="panelMatch" class="hidden bg-zinc-900/95 border border-zinc-800 rounded-2xl p-4 sm:p-5 shadow-xl flex flex-col gap-4">
           <div>
-            <div class="flex items-center justify-between mb-2">
+            <div class="flex items-center justify-between mb-2 gap-2">
               <span class="text-xs font-bold uppercase tracking-wider text-zinc-400">Rumo ao 7x0</span>
-              <span id="roundLabel" class="text-xs font-extrabold text-amber-400">Jogo 1 de 7</span>
+              <div class="flex items-center gap-2">
+                <span id="injuryRiskBadge" class="px-2 py-0.5 rounded bg-rose-500/15 border border-rose-500/30 text-[10px] font-bold text-rose-300">Risco de lesão: 12%</span>
+                <span id="roundLabel" class="text-xs font-extrabold text-amber-400">Jogo 1 de 7</span>
+              </div>
             </div>
             <div id="progressDots" class="grid grid-cols-7 gap-1.5"></div>
           </div>
@@ -431,11 +539,60 @@
         <p><strong class="text-white">1. Monte seu esquema:</strong> Escolha entre 4-3-3, 4-4-2, 3-5-2 ou 4-2-3-1 e decida entre o <em>Modo Clássico</em> (OVRs visíveis) ou <em>Almanaque</em> (OVRs ocultos no draft).</p>
         <p><strong class="text-white">2. Rolar o Dado:</strong> A cada rodada, você sorteia uma das <strong>13 eras históricas</strong> do Corinthians (de 1954 a 2025) e escolhe <strong>1 ídolo</strong> para preencher uma vaga no campo. Você tem apenas <strong>1 ressorteio</strong> por campanha.</p>
         <p><strong class="text-white">3. Posição e Entrosamento:</strong> Escalar jogadores na posição natural garante 100% da força. Improvisos reduzem o OVR (verde = ideal, amarelo = compatível, vermelho = improvisado). Atletas da mesma era geram bônus de entrosamento!</p>
-        <p><strong class="text-white">4. A Jornada 7x0:</strong> Com os 11 definidos, enfrente 7 esquadrões rivais históricos em sequência. Empates vão para os pênaltis. Vença os 7 jogos para conquistar o título invicto!</p>
+        <p><strong class="text-white">4. A Jornada 7x0 e Lesões:</strong> Com os 11 definidos, enfrente 7 esquadrões rivais históricos em sequência. Empates vão para os pênaltis. A cada rodada o risco de lesão aumenta — se um jogador se machucar, você gira o dado para escalar um substituto na vaga!</p>
       </div>
       <button id="btnGotIt" type="button" class="w-full py-2.5 rounded-xl bg-white hover:bg-zinc-200 text-zinc-950 font-black text-sm transition cursor-pointer">
         Vai, Corinthians!
       </button>
+    </div>
+  </div>
+
+  <!-- Champion Trophy Celebration Modal -->
+  <div id="trophyModal" class="fixed inset-0 z-50 hidden bg-black/85 backdrop-blur-md flex items-center justify-center p-4 overflow-hidden">
+    <div class="relative max-w-md w-full bg-zinc-950 border-2 border-amber-400/70 rounded-3xl p-6 sm:p-8 text-center shadow-[0_0_80px_rgba(250,204,21,0.3)] overflow-hidden">
+      <div class="trophy-rays absolute left-1/2 top-1/2 w-[600px] h-[600px] rounded-full pointer-events-none opacity-60"></div>
+      <div class="relative z-10 flex flex-col items-center">
+        <span class="px-3 py-1 rounded-full bg-amber-500/20 border border-amber-400/50 text-amber-300 text-[11px] font-black uppercase tracking-widest mb-4">
+          Campanha Perfeita • 7x0
+        </span>
+        <!-- Animated SVG Trophy -->
+        <div class="trophy-entrance w-36 h-36 sm:w-44 sm:h-44 flex items-center justify-center mb-3">
+          <svg viewBox="0 0 160 160" class="w-full h-full drop-shadow-[0_12px_25px_rgba(250,204,21,0.45)]" aria-hidden="true">
+            <defs>
+              <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#fef08a" />
+                <stop offset="45%" stop-color="#facc15" />
+                <stop offset="100%" stop-color="#b45309" />
+              </linearGradient>
+              <linearGradient id="baseGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#27272a" />
+                <stop offset="100%" stop-color="#09090b" />
+              </linearGradient>
+            </defs>
+            <!-- Handles -->
+            <path d="M 44 36 C 18 36, 18 76, 48 80" fill="none" stroke="url(#goldGrad)" stroke-width="8" stroke-linecap="round" />
+            <path d="M 116 36 C 142 36, 142 76, 112 80" fill="none" stroke="url(#goldGrad)" stroke-width="8" stroke-linecap="round" />
+            <!-- Cup Body -->
+            <path d="M 42 26 H 118 L 110 76 C 107 96, 94 106, 80 106 C 66 106, 53 96, 50 76 Z" fill="url(#goldGrad)" stroke="#fef9c3" stroke-width="2" />
+            <!-- Shine & Emblem -->
+            <circle cx="80" cy="60" r="18" fill="#09090b" stroke="#fef08a" stroke-width="2" />
+            <text x="80" y="65" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="900">7x0</text>
+            <!-- Stem -->
+            <rect x="72" y="106" width="16" height="18" fill="url(#goldGrad)" />
+            <ellipse cx="80" cy="124" rx="22" ry="5" fill="#fde047" />
+            <!-- Pedestal -->
+            <path d="M 52 126 H 108 L 116 146 H 44 Z" fill="url(#baseGrad)" stroke="#facc15" stroke-width="2" />
+            <text x="80" y="140" text-anchor="middle" fill="#facc15" font-size="8.5" font-weight="900" letter-spacing="1">TIMÃO CAMPEÃO</text>
+          </svg>
+        </div>
+        <h2 class="text-2xl sm:text-3xl font-black text-white tracking-tight">CAMPEÃO INVICTO!</h2>
+        <p class="text-xs sm:text-sm text-zinc-300 mt-1.5 mb-5">
+          Você venceu os 7 gigantes históricos e cravou o lendário <strong class="text-amber-400">7x0</strong> com o Coringão!
+        </p>
+        <button id="btnCloseTrophy" type="button" class="w-full py-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-zinc-950 font-black text-sm tracking-tight shadow-lg transition cursor-pointer">
+          LEVANTAR A TAÇA E VER RESUMO
+        </button>
+      </div>
     </div>
   </div>
 
@@ -986,10 +1143,14 @@
       goalsFor: 0,
       goalsAgainst: 0,
       scorerTallies: {},
+      injuredBaseIds: [],
+      pendingInjury: null,
       matchRunning: false,
       matchFinished: false,
       simTimer: null
     };
+
+    const INJURY_RISK_BY_ROUND = [0.12, 0.20, 0.28, 0.38, 0.48, 0.60, 0];
 
     const STORAGE_KEY = 'timao_7x0_stats_v1';
     function loadCareerStats() {
@@ -1061,7 +1222,7 @@
     }
 
     function isPlayerAlreadyDrafted(baseId) {
-      return state.lineup.some(p => p && p.baseId === baseId);
+      return state.lineup.some(p => p && p.baseId === baseId) || state.injuredBaseIds.includes(baseId);
     }
 
     const $ = id => document.getElementById(id);
@@ -1293,7 +1454,7 @@
     }
 
     function handleSlotClick(slotIdx) {
-      if (state.phase !== 'draft') return;
+      if (state.phase !== 'draft' && state.phase !== 'injury') return;
       if (!state.selectedPlayer) {
         showToast('Primeiro selecione um jogador da era sorteada!');
         return;
@@ -1307,9 +1468,27 @@
         eraYear: state.currentEra.year,
         slotIndex: slotIdx
       };
+      const pickedName = state.selectedPlayer.name;
       state.selectedPlayer = null;
       state.pickedInCurrentEra = true;
       $('selectedPlayerBanner').classList.add('hidden');
+
+      if (state.phase === 'injury') {
+        state.phase = 'match';
+        state.pendingInjury = null;
+        state.currentEra = null;
+        $('injuryAlertBanner').classList.add('hidden');
+        $('draftPanelTitle').textContent = 'Roleta de Eras';
+        $('draftPanelSubtitle').textContent = '13 esquadrões históricos do Timão';
+        $('panelDraft').classList.add('hidden');
+        $('panelMatch').classList.remove('hidden');
+        $('draftHint').innerHTML = '<span class="text-emerald-400 font-bold">Substituição concluída! Pronto para o próximo desafio.</span>';
+        showToast(`${pickedName} assumiu a vaga no time titular!`);
+        state.roundIndex++;
+        renderPitch();
+        setupMatchUI();
+        return;
+      }
 
       const filled = state.lineup.filter(Boolean).length;
       renderPitch();
@@ -1362,8 +1541,13 @@
 
     function setupMatchUI() {
       clearInterval(state.simTimer);
+      state.injuredBaseIds = [];
+      state.pendingInjury = null;
       state.matchRunning = false;
       state.matchFinished = false;
+      $('injuryAlertBanner').classList.add('hidden');
+      $('draftPanelTitle').textContent = 'Roleta de Eras';
+      $('draftPanelSubtitle').textContent = '13 esquadrões históricos do Timão';
 
       const rival = state.activeChallenges[state.roundIndex];
       const metrics = computeTeamMetrics();
@@ -1373,6 +1557,13 @@
 
       $('campaignBadgeText').textContent = `${state.results.length} / 7`;
       $('roundLabel').textContent = `Jogo ${state.roundIndex + 1} de 7`;
+      const riskPct = Math.round((INJURY_RISK_BY_ROUND[state.roundIndex] || 0) * 100);
+      if (riskPct > 0) {
+        $('injuryRiskBadge').textContent = `Risco de lesão: ${riskPct}%`;
+        $('injuryRiskBadge').classList.remove('hidden');
+      } else {
+        $('injuryRiskBadge').classList.add('hidden');
+      }
       $('matchCompetition').textContent = rival.competition;
       $('matchHomeOvr').textContent = metrics.avgOvr;
       $('matchAwayOvr').textContent = rival.ovr;
@@ -1430,6 +1621,7 @@
       state.lineup.forEach((p, idx) => {
         if (!p) return;
         const pos = slots[idx].accept[0];
+        if (idx === 0 || pos === 'GOL' || p.pos === 'GOL') return;
         const weight = pos === 'ATA' ? 6 : pos === 'MEI' ? 4 : pos === 'VOL' ? 2 : 1;
         for (let w = 0; w < weight; w++) pool.push(p.name);
       });
@@ -1438,6 +1630,31 @@
 
     function getKeeperName() {
       return state.lineup[0] ? state.lineup[0].name : 'Goleiro';
+    }
+
+    let goalOverlayTimer = null;
+    function triggerGoalCelebration(scorer, methodDesc) {
+      const scoreEl = $('scoreHome');
+      scoreEl.classList.remove('score-bump');
+      void scoreEl.offsetWidth;
+      scoreEl.classList.add('score-bump');
+
+      const overlay = $('goalOverlay');
+      $('goalOverlayScorer').textContent = scorer;
+      $('goalOverlayMethod').textContent = methodDesc.charAt(0).toUpperCase() + methodDesc.slice(1);
+      overlay.classList.remove('hidden', 'goal-banner-anim');
+      void overlay.offsetWidth;
+      overlay.classList.add('goal-banner-anim');
+
+      clearTimeout(goalOverlayTimer);
+      goalOverlayTimer = setTimeout(() => {
+        overlay.classList.add('hidden');
+        overlay.classList.remove('goal-banner-anim');
+      }, 2100);
+
+      if (window.confetti) {
+        confetti({ particleCount: 45, spread: 60, origin: { x: 0.35, y: 0.55 }, colors: ['#ffffff', '#09090b', '#34d399'] });
+      }
     }
 
     function addCommentary(minute, text, type = 'normal') {
@@ -1505,7 +1722,10 @@
             state.matchGoalsLog.push(`<span class="text-emerald-400 font-bold">${minute}' ${scorer}</span> (${method.tag})`);
             $('matchScorersLine').innerHTML = '⚽ ' + state.matchGoalsLog.join(' • ');
             $('matchScorersLine').classList.remove('hidden');
-            if (!instant) sfx.goalHome();
+            if (!instant) {
+              sfx.goalHome();
+              triggerGoalCelebration(scorer, method.desc);
+            }
             addCommentary(minute, `GOOOOL DO CORINTHIANS! ${scorer} marca ${method.desc}`, 'goal-home');
           } else {
             savesAway++;
@@ -1524,7 +1744,10 @@
           if (Math.random() < 0.40 - diff * 0.012) {
             awayGoals++;
             $('scoreAway').textContent = awayGoals;
-            const method = GOAL_METHODS[Math.floor(Math.random() * GOAL_METHODS.length)];
+            const allowedMethods = scorer === 'Rogério Ceni'
+              ? GOAL_METHODS.filter(m => m.tag === 'falta' || m.tag === 'pênalti')
+              : GOAL_METHODS;
+            const method = allowedMethods[Math.floor(Math.random() * allowedMethods.length)];
             state.matchGoalsLog.push(`<span class="text-rose-400 font-bold">${minute}' ${scorer}</span> (${method.tag})`);
             $('matchScorersLine').innerHTML = '⚽ ' + state.matchGoalsLog.join(' • ');
             $('matchScorersLine').classList.remove('hidden');
@@ -1597,10 +1820,26 @@
       $('matchControls').classList.add('hidden');
       $('btnNextMatch').classList.remove('hidden');
 
+      state.pendingInjury = null;
+      if (won && state.roundIndex < 6) {
+        const risk = INJURY_RISK_BY_ROUND[state.roundIndex] || 0;
+        if (Math.random() < risk) {
+          const slotIdx = Math.floor(Math.random() * 11);
+          const victim = state.lineup[slotIdx];
+          if (victim) {
+            const slotLabel = FORMATIONS[state.formation][slotIdx].label;
+            state.pendingInjury = { slotIdx, player: victim, slotLabel };
+            addCommentary(90, `Departamento Médico: ${victim.name} (${slotLabel}) sentiu lesão após o jogo e precisará ser substituído!`, 'goal-away');
+          }
+        }
+      }
+
       if (!won) {
         $('btnNextMatch').innerHTML = `<span>VER RESUMO DA CAMPANHA</span> <i data-lucide="flag" class="w-4 h-4"></i>`;
       } else if (state.roundIndex === 6) {
         $('btnNextMatch').innerHTML = `<span>LEVANTAR A TAÇA 7x0!</span> <i data-lucide="trophy" class="w-4 h-4"></i>`;
+      } else if (state.pendingInjury) {
+        $('btnNextMatch').innerHTML = `<span>SUBSTITUIR LESIONADO (${state.pendingInjury.player.name})</span> <i data-lucide="heart-pulse" class="w-4 h-4"></i>`;
       } else {
         $('btnNextMatch').innerHTML = `<span>PRÓXIMO DESAFIO (${state.roundIndex + 2}/7)</span> <i data-lucide="arrow-right" class="w-4 h-4"></i>`;
       }
@@ -1622,8 +1861,11 @@
         $('summaryTag').textContent = 'Campanha Perfeita • 7x0';
         $('summaryTitle').textContent = 'CAMPEÃO INVICTO!';
         $('summaryDesc').textContent = 'Seu esquadrão alvinegro superou todos os 7 gigantes históricos e entrou para a eternidade!';
+        $('trophyModal').classList.remove('hidden');
         if (window.confetti) {
-          confetti({ particleCount: 120, spread: 80, origin: { y: 0.6 }, colors: ['#ffffff', '#09090b', '#d4af37'] });
+          confetti({ particleCount: 140, spread: 90, origin: { y: 0.55 }, colors: ['#ffffff', '#09090b', '#facc15'] });
+          setTimeout(() => confetti({ particleCount: 90, spread: 100, origin: { x: 0.25, y: 0.6 }, colors: ['#facc15', '#ffffff'] }), 450);
+          setTimeout(() => confetti({ particleCount: 90, spread: 100, origin: { x: 0.75, y: 0.6 }, colors: ['#facc15', '#ffffff'] }), 850);
         }
       } else {
         $('summaryIconBox').className = 'w-16 h-16 mx-auto rounded-2xl bg-rose-500/15 text-rose-400 border border-rose-500/30 flex items-center justify-center';
@@ -1727,6 +1969,11 @@
       state.currentEra = null;
       state.pickedInCurrentEra = false;
       state.selectedPlayer = null;
+      state.injuredBaseIds = [];
+      state.pendingInjury = null;
+      $('injuryAlertBanner').classList.add('hidden');
+      $('draftPanelTitle').textContent = 'Roleta de Eras';
+      $('draftPanelSubtitle').textContent = '13 esquadrões históricos do Timão';
 
       $('screenSetup').classList.add('hidden');
       $('screenGame').classList.remove('hidden');
@@ -1744,12 +1991,38 @@
     $('btnPlayMatch').addEventListener('click', () => runMatch(false));
     $('btnFastSim').addEventListener('click', () => runMatch(true));
 
+    function startInjuryReplacement() {
+      const inj = state.pendingInjury;
+      if (!inj) return;
+      state.phase = 'injury';
+      state.injuredBaseIds.push(inj.player.baseId);
+      state.lineup[inj.slotIdx] = null;
+      state.currentEra = null;
+      state.pickedInCurrentEra = false;
+      state.selectedPlayer = null;
+      if (state.rerolls < 1) state.rerolls = 1; // 1 ressorteio de emergência se estiver zerado
+
+      $('panelMatch').classList.add('hidden');
+      $('panelDraft').classList.remove('hidden');
+      $('injuryAlertBanner').classList.remove('hidden');
+      $('injuryAlertText').innerHTML = `<strong>${inj.player.name}</strong> (${inj.slotLabel}) sofreu lesão! Role o dado e escale outro craque para a vaga.`;
+      $('draftPanelTitle').textContent = 'Substituição de Emergência';
+      $('draftPanelSubtitle').textContent = `Vaga aberta: ${inj.slotLabel}`;
+      $('draftHint').innerHTML = `<span>Role o dado e escolha o substituto para a vaga de <strong>${inj.slotLabel}</strong>.</span><span id="selectedPlayerBanner" class="hidden text-amber-400 font-bold"></span>`;
+
+      renderPitch();
+      renderEraPanel();
+      if (window.lucide) lucide.createIcons();
+    }
+
     $('btnNextMatch').addEventListener('click', () => {
       const last = state.results[state.results.length - 1];
       if (!last || !last.won) {
         showSummary(false);
       } else if (state.roundIndex >= 6) {
         showSummary(true);
+      } else if (state.pendingInjury) {
+        startInjuryReplacement();
       } else {
         state.roundIndex++;
         setupMatchUI();
@@ -1769,6 +2042,7 @@
     $('btnRules').addEventListener('click', () => $('rulesModal').classList.remove('hidden'));
     $('btnCloseRules').addEventListener('click', () => $('rulesModal').classList.add('hidden'));
     $('btnGotIt').addEventListener('click', () => $('rulesModal').classList.add('hidden'));
+    $('btnCloseTrophy').addEventListener('click', () => $('trophyModal').classList.add('hidden'));
 
     window.addEventListener('DOMContentLoaded', () => {
       renderSetupOptions();
